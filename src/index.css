@@ -4153,3 +4153,13 @@ html[data-theme=light] .storymedia.cover img{filter:drop-shadow(0 10px 20px rgba
   .lmenushade{display:block;position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.35)}
 }
 @keyframes lmenuin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* touch screens: no hover movement, a highlight on tap instead */
+@media (hover:none){
+  *{-webkit-tap-highlight-color:transparent}
+  .button:hover,.dockitem:hover,.typecard:hover,.projectcard:hover,.lfeature:hover,a.healthlink:hover,.button:active,.dockitem:active,.typecard:active,.projectcard:active,.lfeature:active,a.healthlink:active{transform:none!important}
+  .lphotos figure:hover img{transform:none!important}
+  a,button,[role=button],[role=option],.card,.typecard,.projectcard,.lfeature,.letterrow,.reviewrow,.resultrow,li{transition:background-color .12s,box-shadow .12s,border-color .12s}
+  a:active,button:active,[role=button]:active,[role=option]:active,.typecard:active,.projectcard:active,.lfeature:active,a.card:active,.letterrow:active,.reviewrow:active,.resultrow:active{background-color:rgba(54,184,234,.16)!important;box-shadow:0 0 0 2px rgba(54,184,234,.45) inset!important}
+  .button.primary:active{background-color:var(--sky)!important;filter:brightness(1.12);box-shadow:0 0 0 3px rgba(54,184,234,.35)!important}
+}
