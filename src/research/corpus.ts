@@ -115,6 +115,47 @@ export const PUBLICATIONS: Publication[] = [
     related: ['see', 'food'],
     impact: { reads: 2210, downloads: 640, citations: 4, trend: [90, 180, 260, 330, 370, 410, 430], audience: [['Banks and MFIs', 31], ['Policy makers', 29], ['NGOs and partners', 24], ['Media', 16]], uses: [{ who: 'A commercial bank SME unit', what: 'Invited the team to present to branch managers' }, { who: 'A women\'s business association', what: 'Used the findings in its policy dialogue' }], rating: 4.6, reviews: 12 },
   },
+  {
+    id: 'agri', code: 'Paper', series: 'Sample conference paper (illustrative)',
+    title: { en: 'Fertilizer, extension and teff yields in the highlands', am: 'ማዳበሪያ፣ የግብርና ኤክስቴንሽንና የጤፍ ምርታማነት በደጋማ አካባቢዎች' },
+    authors: 'Meron Tadesse and Yonas Bekele', date: 'October 2026', topic: 'Agriculture', pages: 22, cover: 'journal',
+    lead: { en: 'Fertilizer raised teff yields only where it arrived on time and farmers had extension advice.', am: 'ማዳበሪያ የጤፍ ምርትን ያሳደገው በወቅቱ በደረሰበትና ገበሬዎች የኤክስቴንሽን ምክር ባገኙበት ብቻ ነው።' },
+    points: {
+      en: ['Timely fertilizer with extension visits raised teff yields by about 21%.', 'Late delivery wiped out most of the gain, even at the same dose.', 'Weather shocks explain more of the yield swings than input use.'],
+      am: ['በወቅቱ የደረሰ ማዳበሪያ ከኤክስቴንሽን ጉብኝት ጋር የጤፍ ምርትን በ21% ያህል አሳድጓል።', 'ዘግይቶ መድረሱ በተመሳሳይ መጠንም ቢሆን አብዛኛውን ጥቅም አጥፍቷል።', 'የአየር ንብረት ድንጋጤዎች ከግብዓት አጠቃቀም በላይ የምርት መለዋወጥን ያብራራሉ።'],
+    },
+    findings: ['Timely fertilizer combined with extension visits raised teff yields by about 21%.', 'Fertilizer delivered after planting raised yields by only 4%.', 'Rainfall shocks explain about half of the year to year swing in yields.'],
+    limits: ['Plots come from three highland zones, not lowland areas.', 'Yields are reported by farmers and may be overstated.'],
+    sections: [
+      { id: 'data', n: 2, page: 4, title: { en: 'Data and method', am: 'መረጃና ዘዴ' }, body: ['We follow 2,400 teff plots in three highland zones over four seasons, 2022 to 2025, and compare plots by fertilizer timing and extension contact using farm fixed effects.'] },
+      { id: 'yields', n: 3, page: 9, title: { en: 'Yield results', am: 'የምርት ውጤቶች' }, body: ['Plots that received fertilizer before planting and had at least two extension visits yielded about 21% more teff than plots with neither.', 'Fertilizer delivered after planting raised yields by only 4%, even at the same dose, so timing matters more than quantity.'] },
+      { id: 'weather', n: 4, page: 14, title: { en: 'Weather and risk', am: 'የአየር ንብረትና ስጋት' }, body: ['Rainfall shocks explain about half of the year to year swing in yields. In the 2024 drought season, input use made little difference to output.', 'Farmers who expect late rains buy less fertilizer, which deepens the fall in output in bad years.'] },
+      { id: 'policy', n: 5, page: 18, title: { en: 'Policy implications', am: 'የፖሊሲ አንድምታዎች' }, body: ['Fixing the delivery calendar would raise output more cheaply than raising the fertilizer subsidy. Weather index insurance could keep farmers buying inputs in risky seasons.'] },
+    ],
+    chart: { title: { en: 'Teff yield by fertilizer timing', am: 'የጤፍ ምርት በማዳበሪያ ወቅት' }, unit: 'quintals per hectare', source: 'Illustrative figures for this demo, not EEA estimates', period: '2022 to 2025', labels: ['Neither', 'Late fertilizer', 'Timely fertilizer', 'Timely plus extension'], series: [{ name: 'Average yield', values: [14.2, 14.8, 16.1, 17.2] }] },
+    related: ['food', 'see'],
+    impact: { reads: 1840, downloads: 520, citations: 4, trend: [90, 140, 220, 260, 300, 340, 310], audience: [['Universities', 39], ['Policy makers', 28], ['Development partners', 22], ['Media', 11]], uses: [{ who: 'A regional agriculture bureau', what: 'Discussed moving the fertilizer delivery calendar earlier' }], rating: 4.5, reviews: 9 },
+  },
+  {
+    id: 'subsidy', code: 'Working paper', series: 'Sample working paper (illustrative)',
+    title: { en: 'Do wheat subsidies protect poor urban consumers?', am: 'የስንዴ ድጎማ ድሃ የከተማ ሸማቾችን ይጠብቃል?' },
+    authors: 'Hanna Girma', date: 'September 2026', topic: 'Welfare and Human Development', pages: 18, cover: 'brief',
+    lead: { en: 'The wheat subsidy held bread prices down in the short run, but most of its value went to better off households.', am: 'የስንዴ ድጎማ በአጭር ጊዜ የዳቦ ዋጋን ዝቅ አድርጎ ይዟል፤ ነገር ግን አብዛኛው ጥቅሙ ለተሻለ ገቢ ላላቸው ቤተሰቦች ሄዷል።' },
+    points: {
+      en: ['Subsidized wheat kept bread prices about 9% lower during the 2025 price spike.', 'Only 28% of the subsidy reached the poorest two fifths of households.', 'The subsidy worked fastest, cash transfers reached the poor better.'],
+      am: ['የተደጎመ ስንዴ በ2025 የዋጋ ንረት ወቅት የዳቦ ዋጋን 9% ያህል ዝቅ አድርጎ አቆይቷል።', 'ከድጎማው 28% ብቻ ለድሃዎቹ ሁለት አምስተኛ ቤተሰቦች ደርሷል።', 'ድጎማው በፍጥነት ሠርቷል፣ የጥሬ ገንዘብ ዝውውር ግን ድሃዎችን በተሻለ ደርሷል።'],
+    },
+    findings: ['Subsidized wheat kept urban bread prices about 9% lower during the 2025 spike.', 'Only 28% of the subsidy value reached the poorest two fifths of households.', 'Price relief arrived within weeks, faster than new cash transfer enrolment.'],
+    limits: ['Covers Addis Ababa and Adama only.', 'Leakage estimates rely on purchase records from licensed bakeries.'],
+    sections: [
+      { id: 'prices', n: 2, page: 5, title: { en: 'Effect on bread prices', am: 'በዳቦ ዋጋ ላይ ያለው ውጤት' }, body: ['During the 2025 price spike, subsidized wheat kept bread prices in Addis Ababa and Adama about 9% lower than in comparable towns without the scheme.', 'Price relief arrived within three weeks, faster than enrolling new households in cash transfer programmes.'] },
+      { id: 'who', n: 3, page: 9, title: { en: 'Who benefits', am: 'ተጠቃሚው ማን ነው' }, body: ['Only 28% of the subsidy value reached the poorest two fifths of households, because better off households buy more bread and bakery products.'] },
+      { id: 'compare', n: 4, page: 13, title: { en: 'Subsidies compared with cash transfers', am: 'ድጎማ ከጥሬ ገንዘብ ዝውውር ጋር ሲነጻጸር' }, body: ['A subsidy is a fast but leaky response to a sudden spike. Cash transfers reach the poor better but need registries that take months to expand.', 'A short subsidy while transfer lists are expanded is cheaper than either tool alone, in our cost comparison.'] },
+    ],
+    chart: { title: { en: 'Share of subsidy value by income group', am: 'የድጎማ ጥቅም ድርሻ በገቢ ቡድን' }, unit: '% of subsidy value', source: 'Illustrative figures for this demo, not EEA estimates', period: '2025', labels: ['Poorest', 'Second', 'Middle', 'Fourth', 'Richest'], series: [{ name: 'Share of value', values: [12, 16, 21, 24, 27] }] },
+    related: ['food', 'qmu'],
+    impact: { reads: 1210, downloads: 330, citations: 3, trend: [60, 110, 170, 210, 240, 230, 220], audience: [['Policy makers', 36], ['Universities', 30], ['Media', 20], ['NGOs and partners', 14]], uses: [{ who: 'A city trade bureau', what: 'Asked for the leakage estimates before renewing the scheme' }], rating: 4.4, reviews: 7 },
+  },
 ]
 
 export const pubById = (id: string) => PUBLICATIONS.find(p => p.id === id)
@@ -141,7 +182,7 @@ export const ANSWERS: Answer[] = [
   {
     id: 'foodhelp', q: { en: 'What helps households most when food prices rise?', am: 'የምግብ ዋጋ ሲጨምር ቤተሰቦችን በይበልጥ የሚረዳው ምንድን ነው?' },
     keys: ['help', 'cash', 'transfer', 'subsid', 'support', 'policy', 'ድጋፍ', 'ድጎማ', 'ጥሬ ገንዘብ', 'ይረዳ'],
-    simple: { en: 'Giving cash to the families who need it worked better than lowering prices for everyone. It reached 7 in 10 eligible families within two months. Local storage and market days also brought town prices closer to farm prices.', am: 'ለሚያስፈልጋቸው ቤተሰቦች ጥሬ ገንዘብ መስጠት ለሁሉም ዋጋ ከመቀነስ የተሻለ ሠርቷል። ከ10 ብቁ ቤተሰቦች 7ቱን በሁለት ወር ውስጥ ደርሷል። የአካባቢ ማከማቻና የገበያ ቀናትም የከተማውን ዋጋ ወደ እርሻው ዋጋ አቅርበዋል።' },
+    simple: { en: 'Giving cash to the families who need it worked better than lowering prices for everyone. It reached 71% of eligible families within two months. Local storage and market days also brought town prices closer to farm prices.', am: 'ለሚያስፈልጋቸው ቤተሰቦች ጥሬ ገንዘብ መስጠት ለሁሉም ዋጋ ከመቀነስ የተሻለ ሠርቷል። 71% ብቁ ቤተሰቦችን በሁለት ወር ውስጥ ደርሷል። የአካባቢ ማከማቻና የገበያ ቀናትም የከተማውን ዋጋ ወደ እርሻው ዋጋ አቅርበዋል።' },
     econ: { en: 'Targeted transfers reached 71% of eligible households within two months, while general fuel and wheat subsidies leaked mainly to middle income groups. Shorter supply chains narrowed the farm gate to town price wedge by up to 12%.', am: 'ያነጣጠሩ ዝውውሮች 71% ብቁ ቤተሰቦችን በሁለት ወር ደርሰዋል፤ አጠቃላይ የነዳጅና የስንዴ ድጎማዎች ግን በአብዛኛው ወደ መካከለኛ ገቢ ቡድኖች ሄደዋል። አጭር የአቅርቦት ሰንሰለት የዋጋ ልዩነቱን እስከ 12% ቀንሷል።' },
     cites: [{ pub: 'food', section: 'helps' }], follow: ['foodhit', 'credit'],
   },

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, BarChart3, BookOpen, Check, ChevronRight, Copy, Database, Download, ExternalLink, FileText, Mic, Plus, Printer, Quote, Search, Send, Share2, Sparkles, Upload } from 'lucide-react'
+import { ArrowLeft, BarChart3, BookOpen, Check, ChevronRight, Copy, Database, Download, ExternalLink, FileText, Mic, Plus, Printer, Quote, ListChecks, Search, Send, Share2, Sparkles, Upload, X } from 'lucide-react'
 import { isOpenFor, useDemo } from './state/store'
 import { Badge, Card, PageHead, SectionTitle, Sheet, downloadCSV, toast } from './App'
 import { UiSelect } from './UiSelect'
-import { ANSWERS, DATABASE, OFF_CORPUS, PUBLICATIONS, answerById, findAnswer, isAmharic, pubById, type Answer, type Publication, type Use } from './research/corpus'
+import { ANSWERS, DATABASE, OFF_CORPUS, PUBLICATIONS, answerById, isAmharic, pubById, type Answer, type Bi, type Publication, type Use } from './research/corpus'
+import { PASSAGES, analyze, brief, passageById, type Audience, type Passage, type Relation, type Result } from './research/engine'
 import coverOutlook from './assets/cover-outlook.jpg'
 import coverQmu from './assets/cover-qmu.jpg'
 
@@ -292,54 +293,155 @@ function PremiumTier() {
 }
 
 // ---------- research assistant ----------
-type Msg = { q: string; id: string | null; lang: 'en' | 'am'; mode: 'simple' | 'econ'; office?: { a: string; link: string } }
+type Msg = { q: string; id: string | null; lang: 'en' | 'am'; mode: 'simple' | 'econ'; office?: { a: string; link: string }; r: Result }
 const OFFICE: [RegExp, (n: number) => { a: string; link: string }][] = [
   [/shock resilience|travel budget|how much is left/i, () => ({ a: 'The Macroeconomic Shock Resilience travel budget is 64% used. Br 41,600 remains. The Hawassa trip request is waiting for review.', link: '/chats/hawassa' })],
   [/waiting for me|ለኔ የሚጠብቁ|my approvals/i, n => ({ a: `There are ${n} requests waiting for your review.`, link: '/today' })],
   [/hawassa trip|hawassa request/i, () => ({ a: 'Selamawit requests Br 18,400 for a three night household survey trip. Budget use is 64%.', link: '/chats/hawassa' })],
 ]
+const STEP_AM: Record<string, string> = { Understood: 'ተረዳሁ', Searched: 'ፈለግሁ', Kept: 'መረጥሁ', Checked: 'አረጋገጥሁ', Answered: 'መለስሁ', Declined: 'አልመለስኩም' }
+const REL: Record<Relation, Bi> = { supports: { en: 'Supports', am: 'ይደግፋል' }, qualifies: { en: 'Qualifies', am: 'ያሻሽላል' }, contrasts: { en: 'Contrasts', am: 'ይቃረናል' } }
+
+function citeOf(p: Passage) { const pub = pubById(p.pub)!; return { to: `/companion/${p.pub}${p.secN ? '?s=' + p.section : ''}`, label: `${pub.code} · ${p.secN ? '§' + p.secN + ' ' : ''}${p.secTitle} · p. ${p.page}` } }
+
 export function ResearchAssistant() {
   const { state } = useDemo(); const { am, T } = useT(); const [sp, setSp] = useSearchParams()
-  const [q, setQ] = useState(''); const [msgs, setMsgs] = useState<Msg[]>([]); const [thinking, setThinking] = useState(false)
+  const [q, setQ] = useState(''); const [msgs, setMsgs] = useState<Msg[]>([]); const [thinking, setThinking] = useState<Result | null>(null); const [tick, setTick] = useState(0)
+  const [sheet, setSheet] = useState<{ kind: 'brief' | 'audit'; r: Result } | null>(null)
   const pubHint = sp.get('pub') || undefined; const hintPub = pubHint ? pubById(pubHint) : undefined
-  const endRef = useRef<HTMLDivElement>(null); const timer = useRef<number | undefined>(undefined)
+  const endRef = useRef<HTMLDivElement>(null); const timer = useRef<number[]>([])
   const waiting = state.requests.filter(r => isOpenFor(r, state.persona)).length
   const run = (text: string) => {
     const t = text.trim(); if (!t || thinking) return
     const lang: 'en' | 'am' = isAmharic(t) ? 'am' : 'en'
-    const a = findAnswer(t, pubHint); const off = a ? undefined : OFFICE.find(([re]) => re.test(t))?.[1](waiting)
-    setQ(''); setThinking(true)
-    timer.current = window.setTimeout(() => { setMsgs(m => [...m, { q: t, id: a?.id ?? null, lang, mode: 'simple', office: off }]); setThinking(false) }, 650)
+    const r = analyze(t, pubHint)
+    const off = r.reason !== 'forecast' ? OFFICE.find(([re]) => re.test(t))?.[1](waiting) : undefined
+    setQ(''); setThinking(r); setTick(0)
+    timer.current = [1, 2, 3, 4].map(k => window.setTimeout(() => setTick(k), k * 160))
+    timer.current.push(window.setTimeout(() => { setMsgs(m => [...m, { q: t, id: r.reviewed?.id ?? null, lang, mode: 'simple', office: off, r }]); setThinking(null) }, 820))
   }
   useEffect(() => { const pre = sp.get('q'); if (pre) { run(pre); const n = new URLSearchParams(sp); n.delete('q'); setSp(n, { replace: true }) } }, []) // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => () => window.clearTimeout(timer.current), [])
-  useEffect(() => { endRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' }) }, [msgs.length, thinking])
+  useEffect(() => () => timer.current.forEach(x => window.clearTimeout(x)), [])
+  useEffect(() => { endRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' }) }, [msgs.length, !!thinking])
   const setMode = (i: number, mode: Msg['mode']) => setMsgs(m => m.map((x, k) => k === i ? { ...x, mode } : x))
   const setLang = (i: number, lang: Msg['lang']) => setMsgs(m => m.map((x, k) => k === i ? { ...x, lang } : x))
-  const suggestions = useMemo(() => { const own = pubHint ? ANSWERS.filter(a => a.cites.some(c => c.pub === pubHint)) : []; return [...own, ...ANSWERS.filter(a => !own.includes(a))].slice(0, 6) }, [pubHint])
+  const suggestions = useMemo(() => { const own = pubHint ? ANSWERS.filter(a => a.cites.some(c => c.pub === pubHint)) : []; return [...own, ...ANSWERS.filter(a => !own.includes(a))].slice(0, 5) }, [pubHint])
+  const open = [{ en: 'Does fertilizer timing matter for teff yields?', am: 'የማዳበሪያ ወቅት ለጤፍ ምርት ለውጥ ያመጣል?' }, { en: 'What did the wheat subsidy do to bread prices?', am: 'የስንዴ ድጎማ በዳቦ ዋጋ ላይ ምን አደረገ?' }]
   return <div className="page assistantpage researchai">
-    <PageHead title={T('Research assistant', 'የጥናት ረዳት')} sub={T('Answers come only from published EEA research, with the page they came from.', 'መልሶቹ ከታተሙ የEEA ጥናቶች ብቻ ይመጣሉ፣ ከመጡበት ገጽ ጋር።')} />
-    <div className="aibadges"><Badge tone="blue">{T('Grounded in', 'የተመሠረተው በ')} {PUBLICATIONS.length} {T('EEA publications', 'የEEA ኅትመቶች')}</Badge><Badge tone="green">English · አማርኛ</Badge>{hintPub && <Badge tone="amber">{T('Focused on', 'ትኩረት፦')} {hintPub.code}</Badge>}</div>
+    <PageHead title={T('Research assistant', 'የጥናት ረዳት')} sub={T('Answers come only from published EEA research. Every claim is a quote with its page, every figure is checked against the source, and every answer shows how it was built.', 'መልሶቹ ከታተሙ የEEA ጥናቶች ብቻ ይመጣሉ። እያንዳንዱ ሐሳብ ከገጹ ጋር የተጠቀሰ ነው፣ እያንዳንዱ አኃዝ ከምንጩ ጋር ይረጋገጣል።')} />
+    <div className="aibadges"><Badge tone="blue">{T('Searches', 'ይፈልጋል በ')} {PASSAGES.length} {T('passages in', 'ክፍሎች፣')} {PUBLICATIONS.length} {T('EEA publications', 'የEEA ኅትመቶች')}</Badge><Badge tone="green">English · አማርኛ</Badge><Badge tone="gray">{T('Works offline, no guessing', 'ያለ ኢንተርኔት ይሠራል፣ አይገምትም')}</Badge>{hintPub && <Badge tone="amber">{T('Focused on', 'ትኩረት፦')} {hintPub.code}</Badge>}</div>
     <div className="assistantchat">
-      <div className="answer"><span className="botavatar"><Sparkles /></span><p>{T('Ask a question about Ethiopia\'s economy in English or Amharic. I answer from EEA publications and show the section and page, so you can check every claim.', 'ስለ ኢትዮጵያ ኢኮኖሚ በእንግሊዝኛ ወይም በአማርኛ ይጠይቁ። ከEEA ኅትመቶች እመልሳለሁ፣ ክፍሉንና ገጹንም አሳያለሁ።')}</p></div>
-      {msgs.map((m, i) => { const a = m.id ? answerById(m.id) : null; return <div key={i}>
+      <div className="answer"><span className="botavatar"><Sparkles /></span><p>{T('Ask a question about Ethiopia\'s economy in English or Amharic. I search every passage of EEA research, answer only with what the publications say, and tell you plainly when they do not answer it.', 'ስለ ኢትዮጵያ ኢኮኖሚ በእንግሊዝኛ ወይም በአማርኛ ይጠይቁ። የEEA ጥናቶችን ሁሉ እፈልጋለሁ፣ ኅትመቶቹ የሚሉትን ብቻ እመልሳለሁ፣ መልስ ከሌላቸውም በግልጽ እነግርዎታለሁ።')}</p></div>
+      {msgs.map((m, i) => { const a = m.id ? answerById(m.id) : null; const r = m.r; return <div key={i}>
         <div className="useranswer">{m.q}</div>
         <div className="answer"><span className="botavatar"><Sparkles /></span>
-          {a ? <AnswerCard a={a} m={m} onMode={md => setMode(i, md)} onLang={l => setLang(i, l)} onFollow={id => { const f = answerById(id); if (f) run(m.lang === 'am' ? f.q.am : f.q.en) }} />
-            : m.office ? <div><p>{m.office.a}</p><Link className="textlink" to={m.office.link}>{T('Open related record', 'ተዛማጅ መዝገብ ክፈት')} <ChevronRight size={15} /></Link></div>
-              : <div className="nomatch"><p>{m.lang === 'am' ? 'በማሳያው ውስጥ ባሉ የEEA ኅትመቶች ለዚህ ጥያቄ የተመሠረተ መልስ አላገኘሁም። ምንጭ የሌለው መልስ አልሰጥም። ከእነዚህ አንዱን ይሞክሩ፦' : 'I could not find a grounded answer to that in the EEA publications in this demo, and I will not answer without a source. Try one of these:'}</p>
-                <div className="followups">{ANSWERS.slice(0, 3).map(f => <button type="button" key={f.id} className="chip" onClick={() => run(m.lang === 'am' ? f.q.am : f.q.en)}>{m.lang === 'am' ? f.q.am : f.q.en}</button>)}</div></div>}
+          <div className="aiflow">
+            {m.office ? <div className="aicard"><p>{m.office.a}</p><Link className="textlink" to={m.office.link}>{T('Open related record', 'ተዛማጅ መዝገብ ክፈት')} <ChevronRight size={15} /></Link></div> : <>
+            <Steps r={r} />
+            {r.decision === 'reviewed' && a ? <AnswerCard a={a} m={m} onMode={md => setMode(i, md)} onLang={l => setLang(i, l)} onFollow={id => { const f = answerById(id); if (f) run(m.lang === 'am' ? f.q.am : f.q.en) }} />
+              : r.decision === 'assembled' ? <Assembled r={r} />
+              : <Abstain r={r} onAsk={x => run(x)} />}
+            {r.extra.length > 0 && <div className="aiextra"><small>{T('Also found in other EEA publications', 'በሌሎች የEEA ኅትመቶችም የተገኘ')}</small><ol className="claims">{r.extra.map(h => { const c = citeOf(h.p); return <li key={h.p.id}><blockquote>{h.p.text}</blockquote><Link className="citechip" to={c.to}>{c.label}</Link></li> })}</ol></div>}
+            {r.decision !== 'abstain' && <NumberCheck r={r} />}
+            {r.evidence && <EvidenceView ev={r.evidence} />}
+            {r.decision !== 'abstain' && r.limits.length > 0 && <div className="ailimits"><small>{T('Limits of this evidence', 'የዚህ ማስረጃ ገደቦች')}</small><ul>{r.limits.map(l => <li key={l.id}>{l.text} <span className="muted">({pubById(l.pub)?.code})</span></li>)}</ul></div>}
+            <div className="aitools">
+              {r.decision !== 'abstain' && <button type="button" className="button secondary small" onClick={() => setSheet({ kind: 'brief', r })}><FileText size={15} />{T('Write a brief', 'አጭር ማስታወሻ ጻፍ')}</button>}
+              <button type="button" className="button ghost small" onClick={() => setSheet({ kind: 'audit', r })}><ListChecks size={15} />{T('How this answer was built', 'ይህ መልስ እንዴት እንደተዘጋጀ')}</button>
+            </div></>}
+          </div>
         </div>
       </div> })}
-      {thinking && <div className="answer"><span className="botavatar"><Sparkles /></span><p className="thinking"><Search size={15} />{T('Searching EEA publications…', 'የEEA ኅትመቶችን በመፈለግ ላይ…')}</p></div>}
+      {thinking && <div className="answer"><span className="botavatar"><Sparkles /></span><div className="thinking steplive">{thinking.steps.slice(0, tick + 1).map((s, k) => <span key={s.label} className={k === tick ? 'now' : 'done'}>{k < tick ? <Check size={14} /> : <Search size={14} />}<b>{am ? STEP_AM[s.label] ?? s.label : s.label}</b> {s.detail}</span>)}</div></div>}
       <div ref={endRef} />
     </div>
-    <div className="examples">{suggestions.map(a => <button type="button" className="chip" key={a.id} onClick={() => run(am ? a.q.am : a.q.en)}>{am ? a.q.am : a.q.en}</button>)}<button type="button" className="chip offcorpus" title={T('A question with no source, to show the assistant will not guess', 'ምንጭ የሌለው ጥያቄ')} onClick={() => run(am ? OFF_CORPUS.am : OFF_CORPUS.en)}>{am ? OFF_CORPUS.am : OFF_CORPUS.en}</button></div>
+    <div className="examples">{suggestions.map(a => <button type="button" className="chip" key={a.id} onClick={() => run(am ? a.q.am : a.q.en)}>{am ? a.q.am : a.q.en}</button>)}{open.map(o => <button type="button" className="chip open" key={o.en} title={T('Not a prepared answer: assembled live from the passages', 'የተዘጋጀ መልስ አይደለም')} onClick={() => run(am ? o.am : o.en)}>{am ? o.am : o.en}</button>)}<button type="button" className="chip offcorpus" title={T('A question with no source, to show the assistant will not guess', 'ምንጭ የሌለው ጥያቄ')} onClick={() => run(am ? OFF_CORPUS.am : OFF_CORPUS.en)}>{am ? OFF_CORPUS.am : OFF_CORPUS.en}</button></div>
     <form className="askinput" onSubmit={e => { e.preventDefault(); run(q) }}>
-      <input aria-label={T('Your question', 'ጥያቄዎ')} placeholder={T('Ask in English or Amharic…', 'በእንግሊዝኛ ወይም በአማርኛ ይጠይቁ…')} value={q} maxLength={300} onChange={e => setQ(e.target.value)} />
-      <button type="submit" className="button primary" aria-label={T('Send', 'ላክ')} disabled={thinking}><Send size={16} /></button>
+      <input aria-label={T('Your question', 'ጥያቄዎ')} placeholder={T('Ask anything in English or Amharic…', 'በእንግሊዝኛ ወይም በአማርኛ ይጠይቁ…')} value={q} maxLength={300} onChange={e => setQ(e.target.value)} />
+      <button type="submit" className="button primary" aria-label={T('Send', 'ላክ')} disabled={!!thinking}><Send size={16} /></button>
     </form>
+    {sheet?.kind === 'brief' && <BriefSheet r={sheet.r} onClose={() => setSheet(null)} />}
+    {sheet?.kind === 'audit' && <AuditSheet r={sheet.r} onClose={() => setSheet(null)} />}
   </div>
+}
+
+function Steps({ r }: { r: Result }) {
+  const { am } = useT()
+  return <details className="aisteps"><summary>{r.steps.map(s => <span key={s.label} className={s.label === 'Declined' ? 'no' : ''}>{s.label === 'Declined' ? <X size={12} /> : <Check size={12} />}{am ? STEP_AM[s.label] ?? s.label : s.label}</span>)}</summary>
+    <ol>{r.steps.map(s => <li key={s.label}><b>{am ? STEP_AM[s.label] ?? s.label : s.label}</b> {s.detail}</li>)}</ol></details>
+}
+
+function Assembled({ r }: { r: Result }) {
+  const { am, T } = useT()
+  return <div className="aicard assembled">
+    <div className="aibadgeline"><Badge tone="amber">{T('Assembled from sources, not editor reviewed', 'ከምንጮች የተሰበሰበ፣ በአርታኢ ያልተገመገመ')}</Badge>{am && <small className="muted">{T('', 'ጥቅሶቹ እንደታተሙት በእንግሊዝኛ ቀርበዋል')}</small>}</div>
+    <p className="ailead">{T('Here is what EEA publications say, in their own words:', 'የEEA ኅትመቶች በራሳቸው ቃል የሚሉት፦')}</p>
+    <ol className="claims">{r.claims.map((h, k) => { const c = citeOf(h.p); return <li key={h.p.id}><blockquote>{h.p.text}</blockquote><Link className="citechip" to={c.to}><b>[{k + 1}]</b>{c.label}</Link></li> })}</ol>
+    <div className="understood"><small>{T('Understood as', 'የተረዳሁት')}</small>{r.understood.length ? r.understood.map(c => <span key={c.id} className="tagchip">{am ? c.label.am : r.lang === 'am' ? c.label.am + ' · ' + c.label.en : c.label.en}</span>) : <span className="muted">{r.terms.join(', ')}</span>}<span className="muted">· {T('coverage', 'ሽፋን')} {Math.round(r.coverage * 100)}%</span></div>
+  </div>
+}
+
+function Abstain({ r, onAsk }: { r: Result; onAsk: (q: string) => void }) {
+  const { am, T } = useT()
+  const why = r.reason === 'forecast' ? T('This asks for a forecast of a local price at a future date. EEA publications do not make forecasts like that, and I will not invent one.', 'ይህ ለወደፊት ቀን የአካባቢ ዋጋ ትንበያ ይጠይቃል። የEEA ኅትመቶች እንዲህ ዓይነት ትንበያ አይሰጡም፣ እኔም አልፈጥርም።')
+    : r.reason === 'thin' ? T('The EEA publications in this collection only touch on part of this question, so an answer would be a guess. I will not answer without a source.', 'በዚህ ስብስብ ያሉ የEEA ኅትመቶች የጥያቄውን ከፊል ብቻ ይነካሉ፤ መልስ መስጠት መገመት ይሆናል።')
+      : T('Nothing in the EEA publications in this collection matches this question, and I will not answer without a source.', 'በዚህ ስብስብ ባሉ የEEA ኅትመቶች ውስጥ ከዚህ ጥያቄ ጋር የሚዛመድ የለም፤ ምንጭ የሌለው መልስ አልሰጥም።')
+  return <div className="nomatch">
+    <p>{why}</p>
+    {r.nearest.length > 0 && <div className="nearest"><small>{T('Closest passage found, shown so you can judge, not as an answer', 'የተገኘው ቅርብ ክፍል፣ እንደ መልስ ሳይሆን ለማመዛዘን')}</small>{r.nearest.slice(0, 1).map(h => { const c = citeOf(h.p); return <div key={h.p.id}><blockquote>{h.p.text}</blockquote><Link className="citechip" to={c.to}>{c.label}</Link></div> })}</div>}
+    <small>{T('Questions the collection can answer:', 'ስብስቡ የሚመልሳቸው ጥያቄዎች፦')}</small>
+    <div className="followups">{ANSWERS.slice(0, 3).map(f => <button type="button" key={f.id} className="chip" onClick={() => onAsk(am ? f.q.am : f.q.en)}>{am ? f.q.am : f.q.en}</button>)}</div>
+  </div>
+}
+
+function NumberCheck({ r }: { r: Result }) {
+  const { T } = useT()
+  if (!r.numbers.length) return null
+  const ok = r.numbers.filter(n => n.status !== 'unmatched').length
+  return <details className="numcheck"><summary><Badge tone={ok === r.numbers.length ? 'green' : 'red'}>{ok === r.numbers.length ? <Check size={13} /> : null}{ok} {T('of', 'ከ')} {r.numbers.length} {T('figures traced to the source text', 'አኃዞች ከምንጩ ጋር ተገናኝተዋል')}</Badge></summary>
+    <div className="numgrid">{r.numbers.map(n => <span key={n.value} className={'num ' + n.status}><b>{n.value}</b><small>{n.status === 'source' ? (n.how ?? T('in the cited text', 'በምንጩ ውስጥ')) : n.status === 'rounded' ? n.how : n.status === 'computed' ? T('computed', 'የተሰላ') + ': ' + n.how : T('not found, check', 'አልተገኘም')}</small></span>)}</div>
+  </details>
+}
+
+function EvidenceView({ ev }: { ev: NonNullable<Result['evidence']> }) {
+  const { am, T } = useT()
+  const pubs = new Set(ev.hits.map(h => h.p.pub)).size
+  const cols: Relation[] = ['supports', 'qualifies', 'contrasts']
+  return <div className="evview">
+    <div className="evhead"><small>{T('Evidence map for the claim', 'ለዚህ ሐሳብ የማስረጃ ካርታ')}</small><b>“{am ? ev.claim.claim.am : ev.claim.claim.en}”</b>
+      <div className="evbar" aria-hidden="true">{cols.map(c => { const n = ev.hits.filter(h => h.rel === c).length; return n ? <i key={c} className={c} style={{ flex: n }} /> : null })}</div>
+      <small className="muted">{ev.hits.length} {T('reviewed passages from', 'የተገመገሙ ክፍሎች ከ')} {pubs} {T('EEA publications in this demo collection. Counts are not a vote: read the passages.', 'በዚህ ማሳያ ስብስብ ያሉ የEEA ኅትመቶች። ቁጥሩ ድምፅ አይደለም፤ ክፍሎቹን ያንብቡ።')}</small></div>
+    <div className="evcols">{cols.map(c => { const hs = ev.hits.filter(h => h.rel === c); return <div key={c} className={'evcol ' + c}><h4>{am ? REL[c].am : REL[c].en} <span>{hs.length}</span></h4>{hs.map(h => { const ci = citeOf(h.p); return <Link key={h.p.id} to={ci.to} className="evitem"><span>{h.note}</span><small>{ci.label}</small></Link> })}{!hs.length && <p className="muted">{T('None in this collection', 'በዚህ ስብስብ የለም')}</p>}</div> })}</div>
+  </div>
+}
+
+function BriefSheet({ r, onClose }: { r: Result; onClose: () => void }) {
+  const { T } = useT(); const [aud, setAud] = useState<Audience>('minister')
+  const b = brief(r, aud)
+  const auds: [Audience, string, string][] = [['minister', 'Minister', 'ሚኒስትር'], ['journalist', 'Journalist', 'ጋዜጠኛ'], ['student', 'Student', 'ተማሪ']]
+  return <Sheet title={T('Brief from this answer', 'ከዚህ መልስ አጭር ማስታወሻ')} sub={T('Same evidence, written for a different reader. Wording changes, findings and limits do not.', 'ያው ማስረጃ ለተለያዩ አንባቢዎች። አጻጻፉ ይቀየራል፣ ግኝቶቹና ገደቦቹ አይቀየሩም።')} onClose={onClose}>
+    <div className="reader">
+      <div className="viewtoggle">{auds.map(([k, en, amh]) => <button type="button" key={k} className={aud === k ? 'on' : ''} aria-pressed={aud === k} onClick={() => setAud(k)}>{T(en, amh)}</button>)}</div>
+      <div className="briefdoc"><h3>{b.title}</h3>{b.blocks.map(x => <section key={x.h}><h4>{x.h}</h4><ul>{x.items.map((it, k) => <li key={k}>{it}</li>)}</ul></section>)}<small className="muted">{T('Prepared with the EEA Research Companion from EEA publications. Demo corpus, illustrative figures.', 'ከEEA ኅትመቶች በጥናት ረዳቱ የተዘጋጀ። የማሳያ መረጃ።')}</small></div>
+      <div className="sheetactions"><button type="button" className="button primary" onClick={() => copyText(b.text, T('Brief copied', 'ማስታወሻው ተቀድቷል'))}><Copy size={15} />{T('Copy brief', 'ቅዳ')}</button><button type="button" className="button secondary" onClick={safePrint}><Printer size={15} />{T('Print', 'አትም')}</button></div>
+    </div>
+  </Sheet>
+}
+
+function AuditSheet({ r, onClose }: { r: Result; onClose: () => void }) {
+  const { T } = useT()
+  const top = (r.audit.retrieval as { top: { id: string; score: number; matched: string[] }[] }).top
+  const max = top[0]?.score || 1
+  const json = JSON.stringify(r.audit, null, 2)
+  return <Sheet title={T('How this answer was built', 'ይህ መልስ እንዴት እንደተዘጋጀ')} sub={T('The same question always gives the same answer. This record lets anyone repeat and check it.', 'ተመሳሳይ ጥያቄ ሁልጊዜ ተመሳሳይ መልስ ይሰጣል። ይህ መዝገብ ማንም እንዲደግመውና እንዲያረጋግጠው ያስችላል።')} onClose={onClose}>
+    <div className="reader audit">
+      <ol className="auditsteps">{r.steps.map(s => <li key={s.label}><b>{s.label}</b><span>{s.detail}</span></li>)}</ol>
+      <h4>{T('Ranked passages', 'ደረጃ የተሰጣቸው ክፍሎች')}</h4>
+      {top.length ? <div className="rankbars">{top.map(t => { const p = passageById(t.id)!; const used = (r.audit.answer_sources as string[]).some(x => t.id === x || t.id.startsWith(x + ':')); return <div key={t.id} className={'rankrow' + (used ? ' used' : '')}><span className="rid">{pubById(p.pub)?.code} · {p.secTitle}</span><span className="rbar"><i style={{ width: Math.max(4, t.score / max * 100) + '%' }} /></span><span className="rscore">{t.score.toFixed(2)}</span><small>{T('matched', 'የተዛመዱ')}: {t.matched.join(', ')}{used ? ' · ' + T('used in answer', 'በመልሱ ውስጥ') : ''}</small></div> })}</div> : <p className="muted">{T('No passage matched any word of the question.', 'ከጥያቄው ቃላት ጋር የተዛመደ ክፍል የለም።')}</p>}
+      <details><summary>{T('Full audit record (JSON)', 'ሙሉ መዝገብ (JSON)')}</summary><pre className="auditjson">{json}</pre></details>
+      <div className="sheetactions"><button type="button" className="button primary" onClick={() => copyText(json, T('Audit record copied', 'መዝገቡ ተቀድቷል'))}><Copy size={15} />{T('Copy audit record', 'መዝገቡን ቅዳ')}</button></div>
+    </div>
+  </Sheet>
 }
 
 function AnswerCard({ a, m, onMode, onLang, onFollow }: { a: Answer; m: Msg; onMode: (x: Msg['mode']) => void; onLang: (x: Msg['lang']) => void; onFollow: (id: string) => void }) {
