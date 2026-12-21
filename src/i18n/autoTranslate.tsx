@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useDemo } from '../state/store'
 import { AM_EXACT, AM_PATTERNS } from './amDictionary'
+import { AM_EXTRA, extraPatterns } from './amExtra'
 
 // Demo approach: translate interface text already on screen, and restore the English when switching back.
 // The real product would use keyed messages per screen.
@@ -8,15 +9,32 @@ const original = new WeakMap<Node, { base: string; out: string }>()
 const originalAttr = new WeakMap<Element, Record<string, string>>()
 const ATTRS = ['placeholder', 'aria-label', 'title']
 
+function core(t: string): string | null {
+  const exact = AM_EXACT[t] ?? AM_EXTRA[t]
+  if (exact) return exact
+  for (const [re, rep] of AM_PATTERNS) {
+    if (re.test(t)) return typeof rep === 'string' ? t.replace(re, rep) : t.replace(re, rep as (...m: string[]) => string)
+  }
+  for (const [re, fn] of EXTRA) {
+    if (re.test(t)) { const out = t.replace(re, fn); if (out !== t) return out }
+  }
+  // text joined with a middle dot: translate each part, keep names as they are
+  if (t.includes(' · ')) {
+    const parts = t.split(' · ')
+    const out = parts.map(p => core(p.trim()) ?? p)
+    if (out.some((o, i) => o !== parts[i])) return out.join(' · ')
+  }
+  const lead = t.match(/^· (.+)$/)
+  if (lead) { const c = core(lead[1]); if (c) return '· ' + c }
+  return null
+}
+const EXTRA = extraPatterns(s => core(s) ?? s)
+
 function translate(text: string): string | null {
   const t = text.trim()
   if (!t) return null
-  const exact = AM_EXACT[t]
-  if (exact) return text.replace(t, exact)
-  for (const [re, rep] of AM_PATTERNS) {
-    if (re.test(t)) return text.replace(t, typeof rep === 'string' ? t.replace(re, rep) : t.replace(re, rep as (...m: string[]) => string))
-  }
-  return null
+  const out = core(t)
+  return out ? text.replace(t, out) : null
 }
 
 function apply(root: Node, lang: 'en' | 'am') {

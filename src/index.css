@@ -4100,3 +4100,34 @@ html[data-theme=light] .storymedia.cover:not(.wide) figcaption{color:#0d2b47;bac
 html[data-theme=light] .briefcover{border-color:rgba(13,43,71,.18);box-shadow:0 8px 18px rgba(13,43,71,.18)}
 html[data-theme=light] .briefcover.c2{background:linear-gradient(145deg,#bcd9ea,#6f9fb8)}
 html[data-theme=light] .storyactions .button.light{background:var(--sky);color:#fff;border-color:transparent}
+
+/* landing hero: EEA's own reports instead of a group photo */
+.lshelf{background:radial-gradient(520px 320px at 60% 30%,rgba(54,184,234,.28),transparent 70%),linear-gradient(160deg,#123150,#071628)}
+.lshelf::after{display:none}
+.lshelf .lcover{position:absolute;width:auto!important;height:64%!important;object-fit:contain!important;border-radius:6px;box-shadow:0 30px 60px -18px rgba(0,0,0,.6);animation:lcoverfloat 9s ease-in-out infinite}
+.lshelf .lcover.c1{left:16%;top:9%;transform:rotate(-7deg)}
+.lshelf .lcover.c2{right:10%;bottom:8%;--r:6deg;transform:rotate(6deg);animation-delay:-4.5s}
+@keyframes lcoverfloat{0%,100%{translate:0 0}50%{translate:0 -10px}}
+
+html[data-theme=light] .lshelf{background:radial-gradient(520px 320px at 60% 30%,rgba(54,184,234,.25),transparent 70%),linear-gradient(160deg,#e3f0f8,#c4dcea)}
+html[data-theme=light] .lshelf .lcover{box-shadow:0 28px 50px -18px rgba(13,43,71,.4)}
+
+/* My day media: whole picture always visible, spare space filled with the app's own panel */
+.storymedia.cover,.storymedia.cover.wide{background:radial-gradient(360px 180px at 50% 0%,rgba(54,184,234,.22),transparent 70%),linear-gradient(160deg,#0f2a43,#081a2c)!important}
+.storymedia{position:relative;isolation:isolate}
+.storymedia::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:22px 22px;-webkit-mask-image:radial-gradient(closest-side,#000 40%,transparent);mask-image:radial-gradient(closest-side,#000 40%,transparent)}
+.storymedia.cover img,.storymedia.cover.wide img{flex:1 1 auto;min-height:0;width:100%;height:auto;object-fit:contain!important;padding:18px 18px 12px!important;filter:drop-shadow(0 10px 22px rgba(0,0,0,.45))}
+.storymedia.cover.wide figcaption{color:#e8f1f8;background:rgba(6,17,30,.55)!important;border-top:1px solid rgba(255,255,255,.08)}
+html[data-theme=light] .storymedia.cover,html[data-theme=light] .storymedia.cover.wide{background:radial-gradient(360px 180px at 50% 0%,rgba(54,184,234,.2),transparent 70%),linear-gradient(160deg,#e6f1f8,#cfe3ef)!important}
+html[data-theme=light] .storymedia::before{background-image:linear-gradient(rgba(13,43,71,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(13,43,71,.07) 1px,transparent 1px)}
+html[data-theme=light] .storymedia.cover.wide figcaption{color:#0d2b47;background:rgba(255,255,255,.7)!important}
+html[data-theme=light] .storymedia.cover img{filter:drop-shadow(0 10px 20px rgba(13,43,71,.25))}
+
+/* landing hero: picture on top, the two live cards in a row below it, nothing covering the covers */
+.lherovisual{display:grid!important;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:16px;min-height:0!important}
+.lherovisual .lphoto{position:relative!important;inset:auto!important;grid-column:1/-1;height:340px}
+.lherovisual .lfloat{position:relative!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;width:auto!important;animation:none!important;padding:16px 18px!important}
+.lshelf .lcover{height:76%!important}
+.lshelf .lcover.c1{left:auto;right:52%;top:9%}
+.lshelf .lcover.c2{left:52%;right:auto;bottom:auto;top:13%}
+@media(max-width:760px){.lherovisual .lphoto{height:260px}.lherovisual{grid-template-columns:1fr}}

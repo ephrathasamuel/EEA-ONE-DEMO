@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import { ArrowRight, BookOpen, CalendarDays, Check, Languages, MessageCircle, ShieldCheck, Wallet } from 'lucide-react'
 import eeaLogo from './assets/eea-logo.png'
-import photoTraining from './assets/photo-training.jpg'
+import coverOutlook from './assets/cover-outlook.jpg'
+import coverQmu from './assets/cover-qmu.jpg'
 import photoPartnership from './assets/photo-partnership.jpg'
 import photoSigning from './assets/photo-signing.jpg'
 import photoForum from './assets/photo-forum.jpg'
@@ -49,7 +50,7 @@ export function Landing() {
           </ul>
         </div>
         <div className="lherovisual">
-          <div className="lphoto kenburns"><img src={photoTraining} alt="Members at an EEA impact evaluation training" /></div>
+          <div className="lphoto lshelf"><img className="lcover c1" src={coverOutlook} alt="Ethiopia’s Macroeconomic Performance and Outlook report cover" /><img className="lcover c2" src={coverQmu} alt="Quarterly Macroeconomic Update cover" /></div>
           <div className="lfloat card1">
             <span className="eyebrow">Needs you now</span>
             <b>Ask for travel money</b>

@@ -1,3 +1,4 @@
+import { AM_EXTRA } from './amExtra'
 // Amharic for the interface. People's names, amounts and record content stay as written.
 export const AM_EXACT: Record<string, string> = {
   // Navigation
@@ -276,7 +277,7 @@ export const AM_PATTERNS: [RegExp, string | ((...m: string[]) => string)][] = [
   [/^Good (morning|afternoon|evening), (.+)\. Here is what needs your attention\.$/, 'ሰላም $2። ዛሬ እርስዎን የሚጠብቁት እነዚህ ናቸው።'],
   [/^(\d+) items?$/, '$1 ጉዳዮች'],
   [/^(\d+) requests? needs? your review\. (.*)$/, '$1 ጥያቄ ውሳኔዎን ይጠብቃል። $2'],
-  [/^With (.+)$/, (_m, role) => `${AM_ROLES[role] ?? role} ጋር`],
+  [/^With (.+)$/, (_m, role) => `${AM_ROLES[role] ?? AM_EXTRA[role] ?? role} ጋር`],
   [/^(\d+) waiting$/, '$1 በመጠባበቅ ላይ'],
   [/^(\d+)% used$/, '$1% ጥቅም ላይ ውሏል'],
 ]
