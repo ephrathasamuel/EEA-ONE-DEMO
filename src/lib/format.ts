@@ -1,0 +1,2 @@
+export function formatMoney(amount:number){return `Br ${amount.toLocaleString('en-US')}`}
+export function relativeTime(date:Date,now=new Date()){const seconds=Math.max(0,Math.floor((now.getTime()-date.getTime())/1000));if(seconds<60)return 'just now';const mins=Math.floor(seconds/60);if(mins<60)return `${mins} min ago`;const hours=Math.floor(mins/60);if(hours<24)return `${hours} hr ago`;const days=Math.floor(hours/24);return `${days} day${days===1?'':'s'} ago`}
