@@ -4436,3 +4436,4 @@ button.textlink{border:0;background:none;padding:0;cursor:pointer;font:inherit}
 @media(max-width:760px){.fshelf{--slot:118px}.fstage{height:300px}.fframe.big img{max-height:210px}.fframe.big.cover img{max-height:210px;max-width:170px}.frail{height:120px}.fslot img{height:62px;max-width:86px}.fplaque{font-size:12px;text-align:center;max-width:86vw}}
 @media (prefers-reduced-motion: reduce){.fspot,.fslot.on{animation:none}.ftrack{transition:none}}
 .milestones .badge,.subrow .badge,.impacthead .badge{justify-self:start;width:max-content}
+.resubmitbar{align-items:center;justify-content:space-between;gap:12px}.resubmitbar span{color:var(--secondary);font-size:14px}

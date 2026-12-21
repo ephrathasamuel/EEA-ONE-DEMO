@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, BarChart3, BookOpen, Check, ChevronRight, Copy, Database, Download, ExternalLink, FileText, Mic, Plus, Printer, Quote, Search, Send, Share2, Sparkles, Upload } from 'lucide-react'
-import { useDemo } from './state/store'
+import { isOpenFor, useDemo } from './state/store'
 import { Badge, Card, PageHead, SectionTitle, Sheet, downloadCSV, toast } from './App'
 import { UiSelect } from './UiSelect'
 import { ANSWERS, DATABASE, OFF_CORPUS, PUBLICATIONS, answerById, findAnswer, isAmharic, pubById, type Answer, type Publication, type Use } from './research/corpus'
@@ -303,7 +303,7 @@ export function ResearchAssistant() {
   const [q, setQ] = useState(''); const [msgs, setMsgs] = useState<Msg[]>([]); const [thinking, setThinking] = useState(false)
   const pubHint = sp.get('pub') || undefined; const hintPub = pubHint ? pubById(pubHint) : undefined
   const endRef = useRef<HTMLDivElement>(null); const timer = useRef<number | undefined>(undefined)
-  const waiting = state.requests.filter(r => r.route[r.step] === state.persona && r.status !== 'Done').length
+  const waiting = state.requests.filter(r => isOpenFor(r, state.persona)).length
   const run = (text: string) => {
     const t = text.trim(); if (!t || thinking) return
     const lang: 'en' | 'am' = isAmharic(t) ? 'am' : 'en'
