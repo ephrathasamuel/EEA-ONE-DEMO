@@ -1,5 +1,5 @@
-export const APP_NAME = 'Andinet'
-export const APP_NAME_AM = 'አንድነት'
+export const APP_NAME = 'EEA One'
+export const APP_NAME_AM = 'EEA One'
 export const ORG = 'Ethiopian Economics Association'
 export const ORG_SHORT = 'EEA'
-export const STORAGE_KEY = 'andinet-demo-v2'
+export const STORAGE_KEY = 'eea-one-demo-v3'

@@ -1,6 +1,18 @@
 // Amharic for the interface. People's names, amounts and record content stay as written.
 export const AM_EXACT: Record<string, string> = {
   // Navigation
+  'Work': 'ሥራ',
+  'Office': 'ቢሮ',
+  'Collapse menu': 'ምናሌ አሳንስ',
+  'Expand menu': 'ምናሌ አስፋ',
+  'Governance': 'አስተዳደር',
+  'Executive Office': 'የሥራ አስፈጻሚ ጽሕፈት ቤት',
+  'Research and Policy Analysis': 'ጥናትና የፖሊሲ ትንተና',
+  'Partnership and Communications': 'አጋርነትና ኮሙኒኬሽን',
+  'Administration and Finance': 'አስተዳደርና ፋይናንስ',
+  'Income Generating Activity': 'ገቢ ማስገኛ ሥራ',
+  'Membership types': 'የአባልነት ዓይነቶች',
+  'Also coming up': 'በቅርቡ የሚካሄዱ',
   'Today': 'ዛሬ',
   'Chats': 'ውይይቶች',
   'New': 'አዲስ',
@@ -17,7 +29,7 @@ export const AM_EXACT: Record<string, string> = {
   'Operations': 'ኦፕሬሽን',
   'Members': 'አባላት',
   'Overview': 'አጠቃላይ እይታ',
-  'Ask Andinet': 'አንድነትን ጠይቅ',
+  'Ask EEA One': 'EEA Oneን ይጠይቁ',
   'Demo data': 'የሙከራ መረጃ',
   'Viewing as': 'እየተመለከቱ ያሉት እንደ',
   'DEMO PERSONA': 'የሙከራ ተጠቃሚ',
@@ -78,7 +90,7 @@ export const AM_EXACT: Record<string, string> = {
 
   // New request
   'Start a request': 'ጥያቄ ይጀምሩ',
-  'Choose what you need. Andinet will guide you one step at a time.': 'የሚፈልጉትን ይምረጡ። አንድነት ደረጃ በደረጃ ይመራዎታል።',
+  'Choose what you need. EEA One will guide you one step at a time.': 'የሚፈልጉትን ይምረጡ። EEA One ደረጃ በደረጃ ይመራዎታል።',
   'Ask for travel money': 'የጉዞ ገንዘብ ጠይቅ',
   'Buy something': 'ዕቃ ግዛ',
   'Book a car': 'መኪና ያዝ',
@@ -101,14 +113,14 @@ export const AM_EXACT: Record<string, string> = {
 
   // Search and Ask
   'Find a request, letter, publication, person or project.': 'ጥያቄ፣ ደብዳቤ፣ ሕትመት፣ ሰው ወይም ፕሮጀክት ይፈልጉ።',
-  'Search Andinet…': 'በአንድነት ውስጥ ይፈልጉ…',
+  'Search EEA One…': 'በEEA One ውስጥ ይፈልጉ…',
   'Recent': 'የቅርብ ጊዜ',
   'Requests': 'ጥያቄዎች',
   'Ask a question…': 'ጥያቄ ይጠይቁ…',
   'Ask a question': 'ጥያቄ ይጠይቁ',
   'Scripted demo assistant': 'የሙከራ ረዳት (የተዘጋጁ መልሶች)',
   'What is waiting for me?': 'ምን ይጠብቀኛል?',
-  'How much is left in the Macro survey budget?': 'በማክሮ ጥናቱ በጀት ውስጥ ምን ያህል ቀረ?',
+  'How much is left in the Shock Resilience budget?': 'በShock Resilience በጀት ውስጥ ምን ያህል ቀረ?',
   'Summarise the Hawassa trip request': 'የሐዋሳ ጉዞ ጥያቄን አጠቃልል',
   'Open related record': 'ተዛማጅ መዝገቡን ክፈት',
   'All': 'ሁሉም',
