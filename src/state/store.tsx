@@ -13,7 +13,7 @@ const initial:Request[] = [
  {id:'car',title:'Book a car for Hawassa',type:'Vehicle',person:'researcher',project:'Macroeconomic Shock Resilience',status:'Needs you',step:0,route:['driver'],due:dayFromNow(1),last:'Can I book a car for the survey visit?'},
  {id:'toner',title:'Buy printer toner',type:'Purchase',person:'pub',amount:6200,project:'Office operations',status:'Finance',step:1,route:['store','finance','cashier'],due:dayFromNow(1),last:'The printer is almost out of toner.'},
  {id:'venue',title:'Record venue hire income',type:'Income',person:'iga',amount:32000,project:'Income generating activities',status:'Done',step:3,route:['iga','accountant'],due:dayFromNow(-2),last:'Payment received for the training room.'},
- {id:'conference',title:'Conference transport plan',type:'Event',person:'conf',amount:85000,project:'24th International Conference',status:'Waiting',step:1,route:['conf','finance','ed'],due:dayFromNow(7),last:'Three vehicle options are ready.'},
+ {id:'conference',title:'Conference transport plan',type:'Event',person:'conf',amount:85000,project:'International Conference',status:'Waiting',step:1,route:['conf','finance','ed'],due:dayFromNow(7),last:'Three vehicle options are ready.'},
  {id:'letter',title:'Register ministry letter',type:'Letter',person:'ea',status:'Waiting',step:1,route:['ea','ed'],due:dayFromNow(0),last:'Incoming letter about the policy forum.'},
  {id:'leave',title:'Take leave',type:'Leave',person:'junior',status:'Waiting',step:1,route:['fah'],due:dayFromNow(5),last:'Leave request sent with handover notes.'},
  {id:'ithelp',title:'IT help: shared printer',type:'IT',person:'researcher2',status:'In progress',step:0,route:['it'],due:dayFromNow(0),last:'Printer is not connecting to Wi Fi.'},

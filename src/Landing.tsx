@@ -7,6 +7,8 @@ import coverQmu from './assets/cover-qmu.jpg'
 import photoPartnership from './assets/photo-partnership.jpg'
 import photoSigning from './assets/photo-signing.jpg'
 import photoForum from './assets/photo-forum.jpg'
+import photoTraining from './assets/photo-training.jpg'
+import { FrameShelf } from './FrameShelf'
 import { BackdropMotion } from './Motion'
 import { ThemeToggle } from './App'
 
@@ -15,7 +17,7 @@ const features: [typeof Wallet, string, string][] = [
   [Wallet, 'Money you can trace', 'Each month opens to show what moved, who moved it and why, with CSV and PDF downloads for the board.'],
   [BookOpen, 'Publications pipeline', 'From first draft to the public shelf: QMU, State of the Ethiopian Economy, briefs and the journal.'],
   [CalendarDays, 'Events and conference', 'The International Conference, public lectures and the General Assembly, with a shared checklist.'],
-  [ShieldCheck, 'Members and dues', 'Full, associate, student and institution members, renewals and payments in one register.'],
+  [ShieldCheck, 'Members and dues', 'Full, associate, student, institutional and honorary members, renewals and payments in one register.'],
   [Languages, 'English and Amharic', 'Switch language and calendar at any time. Ethiopian dates sit next to Gregorian ones.'],
 ]
 
@@ -33,7 +35,7 @@ export function Landing() {
         <nav aria-label="Landing">
           <button type="button" onClick={() => jump('features')}>Features</button>
           <button type="button" onClick={() => jump('association')}>The association</button>
-          <Link to="/portal" onClick={() => setMenu(false)}>Public portal</Link>
+          <Link to="/companion" onClick={() => setMenu(false)}>Research Companion</Link>
         </nav>
         <div className="lnavend"><ThemeToggle /><button type="button" className="lmenubtn" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(m => !m)}>{menu ? <X size={20} /> : <Menu size={20} />}</button></div>
       </header>
@@ -46,7 +48,7 @@ export function Landing() {
           <p>Requests, approvals, finance, publications and members in one place, in English and Amharic, built around how EEA already works.</p>
           <div className="lctas">
             <Link to="/today" className="button primary big">Open the office <ArrowRight size={18} /></Link>
-            <Link to="/portal" className="button secondary big">See the public portal</Link>
+            <Link to="/companion" className="button secondary big">Explore the Research Companion</Link>
           </div>
           <ul className="lticks">
             <li><Check size={16} />Works on phones and desktops</li>
@@ -72,7 +74,7 @@ export function Landing() {
       </section>
 
       <section className="lstats" aria-label="EEA in numbers">
-        {[['1991', 'Founded'], ['1,248', 'Members'], ['186', 'Conference papers this year'], ['12.4k', 'Research reads a month']].map(([n, l]) => <div key={l}><b>{n}</b><span>{l}</span></div>)}
+        {[['1991', 'Founded'], ['5,593', 'Members'], ['186', 'Conference papers this year'], ['12.4k', 'Research reads a month']].map(([n, l]) => <div key={l}><b>{n}</b><span>{l}</span></div>)}
       </section>
 
       <section className="lfeatures" id="features">
@@ -97,11 +99,14 @@ export function Landing() {
 
       <section className="lassoc" id="association">
         <div className="lhead"><span className="eyebrow">From the association</span><h2>Built for the people who do the work.</h2></div>
-        <div className="lphotos">
-          <figure><img src={photoPartnership} alt="EEA and Debre Markos University partnership signing" /><figcaption>Partnership with Debre Markos University</figcaption></figure>
-          <figure><img src={photoSigning} alt="Officials at an EEA partnership signing" /><figcaption>Research partnership signing</figcaption></figure>
-          <figure><img src={photoForum} alt="Evidence use for Policy Making forum poster" /><figcaption>Evidence use for Policy Making forum</figcaption></figure>
-        </div>
+        <FrameShelf frames={[
+          { src: photoPartnership, alt: 'EEA and Debre Markos University partnership signing', caption: 'Partnership with Debre Markos University' },
+          { src: coverQmu, alt: 'Quarterly Macroeconomic Update cover', caption: 'Quarterly Macroeconomic Update', kind: 'cover' },
+          { src: photoSigning, alt: 'Officials at an EEA partnership signing', caption: 'Research partnership signing' },
+          { src: coverOutlook, alt: 'EEA report cover', caption: 'Reports on the Ethiopian economy', kind: 'cover' },
+          { src: photoForum, alt: 'Evidence use for Policy Making forum poster', caption: 'Evidence use for Policy Making forum', kind: 'cover' },
+          { src: photoTraining, alt: 'An EEA training session', caption: 'Training and capacity building' },
+        ]} />
         <p className="lcredit">Photos: Ethiopian Economics Association, eea-et.org</p>
       </section>
 
