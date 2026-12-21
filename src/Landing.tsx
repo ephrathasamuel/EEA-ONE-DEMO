@@ -57,7 +57,14 @@ export function Landing() {
           </ul>
         </div>
         <div className="lherovisual">
-          <div className="lphoto lshelf"><img className="lcover c1" src={coverOutlook} alt="Ethiopia’s Macroeconomic Performance and Outlook report cover" /><img className="lcover c2" src={coverQmu} alt="Quarterly Macroeconomic Update cover" /></div>
+          <FrameShelf variant="hero" label="Reports and moments from EEA" hold={3400} frames={[
+            { src: coverOutlook, alt: 'Ethiopia’s Macroeconomic Performance and Outlook report cover', caption: 'Reports on the Ethiopian economy', kind: 'cover' },
+            { src: photoPartnership, alt: 'EEA and Debre Markos University partnership signing', caption: 'Partnership with Debre Markos University' },
+            { src: coverQmu, alt: 'Quarterly Macroeconomic Update cover', caption: 'Quarterly Macroeconomic Update', kind: 'cover' },
+            { src: photoSigning, alt: 'Officials at an EEA partnership signing', caption: 'Research partnership signing' },
+            { src: photoForum, alt: 'Evidence use for Policy Making forum poster', caption: 'Evidence use for Policy Making forum', kind: 'cover' },
+            { src: photoTraining, alt: 'An EEA training session', caption: 'Training and capacity building' },
+          ]} />
           <div className="lfloat card1">
             <span className="eyebrow">Needs you now</span>
             <b>Ask for travel money</b>
