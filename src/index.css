@@ -4131,3 +4131,25 @@ html[data-theme=light] .storymedia.cover img{filter:drop-shadow(0 10px 20px rgba
 .lshelf .lcover.c1{left:auto;right:52%;top:9%}
 .lshelf .lcover.c2{left:52%;right:auto;bottom:auto;top:13%}
 @media(max-width:760px){.lherovisual .lphoto{height:260px}.lherovisual{grid-template-columns:1fr}}
+
+/* landing header: desktop nav buttons and mobile menu */
+.lnav nav button{background:none;border:0;padding:0;font:inherit;color:var(--secondary);font-size:14px;font-weight:500;cursor:pointer}
+.lnav nav button:hover{color:var(--sky-text)}
+.lnav .lnavcta,.lmenubtn,.lmenushade{display:none}
+@media(max-width:760px){
+  .lnav{padding:10px 14px;gap:10px;min-height:62px}
+  .lbrand{gap:10px;min-width:0}
+  .lbrand img{height:36px;padding:3px 6px;border-radius:9px}
+  .lbrand b{font-size:16px;line-height:1.1}
+  .lbrand small{display:block;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+  .lnavend{gap:8px;margin-left:auto}
+  .lnavend > .button.primary{display:none}
+  .lmenubtn{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:rgba(var(--panel),.6);color:var(--text);cursor:pointer}
+  .lnav.open .lmenubtn{background:var(--sky);border-color:var(--sky);color:#fff}
+  .lnav.open nav{display:flex;flex-direction:column;gap:4px;position:absolute;left:12px;right:12px;top:calc(100% + 8px);margin:0;padding:10px;border-radius:18px;border:1px solid var(--border);background:rgb(var(--panel));box-shadow:0 18px 40px rgba(0,0,0,.35);animation:lmenuin .18s ease-out}
+  .lnav.open nav > a:not(.button),.lnav.open nav > button{display:flex;align-items:center;min-height:48px;padding:0 14px;border-radius:12px;font-size:16px;font-weight:600;color:var(--text);text-align:left}
+  .lnav.open nav > a:not(.button):hover,.lnav.open nav > button:hover{background:rgba(var(--ink),.07);color:var(--sky-text)}
+  .lnav.open .lnavcta{display:flex;justify-content:center;gap:8px;height:48px;margin-top:6px;font-size:15px}
+  .lmenushade{display:block;position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.35)}
+}
+@keyframes lmenuin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}

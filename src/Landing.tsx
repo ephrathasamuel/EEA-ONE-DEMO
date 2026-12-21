@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, BookOpen, CalendarDays, Check, Languages, MessageCircle, ShieldCheck, Wallet } from 'lucide-react'
+import { ArrowRight, BookOpen, Menu, X, CalendarDays, Check, Languages, MessageCircle, ShieldCheck, Wallet } from 'lucide-react'
 import eeaLogo from './assets/eea-logo.png'
 import coverOutlook from './assets/cover-outlook.jpg'
 import coverQmu from './assets/cover-qmu.jpg'
@@ -21,18 +22,22 @@ const features: [typeof Wallet, string, string][] = [
 const route = ['Submitted', 'Team leader', 'Finance', 'Paid']
 
 export function Landing() {
+  const [menu, setMenu] = useState(false)
+  useEffect(() => { if (!menu) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false) }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [menu])
+  const jump = (id: string) => { setMenu(false); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
   return (
     <div className="landing">
       <BackdropMotion />
-      <header className="lnav">
+      <header className={'lnav' + (menu ? ' open' : '')}>
         <Link to="/" className="lbrand"><img src={eeaLogo} alt="Ethiopian Economics Association" /><span><b>EEA One</b><small>Ethiopian Economics Association</small></span></Link>
         <nav aria-label="Landing">
-          <a href="#features">Features</a>
-          <a href="#association">The association</a>
-          <Link to="/portal">Public portal</Link>
+          <button type="button" onClick={() => jump('features')}>Features</button>
+          <button type="button" onClick={() => jump('association')}>The association</button>
+          <Link to="/portal" onClick={() => setMenu(false)}>Public portal</Link>
         </nav>
-        <div className="lnavend"><ThemeToggle /><Link to="/today" className="button primary">Open EEA One <ArrowRight size={16} /></Link></div>
+        <div className="lnavend"><ThemeToggle /><button type="button" className="lmenubtn" aria-label={menu ? 'Close menu' : 'Open menu'} aria-expanded={menu} onClick={() => setMenu(m => !m)}>{menu ? <X size={20} /> : <Menu size={20} />}</button></div>
       </header>
+      {menu && <div className="lmenushade" onClick={() => setMenu(false)} />}
 
       <section className="lhero">
         <div className="lherocopy">
