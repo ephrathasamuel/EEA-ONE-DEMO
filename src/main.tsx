@@ -13,6 +13,7 @@ import App from './App'
 import { DemoProvider } from './state/store'
 import { AutoTranslate } from './i18n/autoTranslate'
 
+document.documentElement.dataset.theme=localStorage.getItem('eea-one-theme')==='light'?'light':'dark'
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode><HashRouter><DemoProvider><AutoTranslate /><App /></DemoProvider></HashRouter></React.StrictMode>,
 )
