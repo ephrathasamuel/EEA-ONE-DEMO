@@ -73,7 +73,7 @@ export function DirectorDesk({ projects, onBrief }: { projects: readonly Project
       </div>
       <div className="ddcard">
         <h3><Activity size={17} />Approvals in motion</h3>
-        <ul className="ddstages">{byStage.map(([who, rs]) => <li key={who}><span><b>{roleOf(who)}</b><small>{rs.map(r => r.title).join(' · ')}</small></span><em>{rs.length}</em></li>)}</ul>
+        <ul className="ddstages">{byStage.map(([who, rs]) => <li key={who}><span><b>{roleOf(who)}</b><small>{me === 'ed' ? rs.map(r => r.title).join(' · ') : `${rs.length} waiting · details stay with the people on the route`}</small></span><em>{rs.length}</em></li>)}</ul>
       </div>
       <div className="ddcard">
         <h3><AlertTriangle size={17} />Project budgets against time</h3>

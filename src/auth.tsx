@@ -49,18 +49,28 @@ export function switchAccount(from: string, to: string) {
 async function fingerprint(user: string, pw: string) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`eea-one:${user}:${pw}`)); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32) }
 const nameOf = (id: string) => people.find(p => p.id === id)?.name || id
 
-/* What each account may open. Everyone shares the research tools; office areas follow the role. */
-const SHARED = ['/today', '/chats', '/new', '/search', '/ask', '/me', '/desk', '/research', '/companion']
+/* What each account may open, following the role research (research/eea-roles-access-codex.md in the notes):
+   everyone gets their own Today, chats, requests, search and the public Research Companion; every other area
+   opens only for the roles whose work needs it. Inside chats and search, records are limited further by canSeeRequest. */
+const SHARED = ['/today', '/chats', '/new', '/search', '/me', '/companion']
+const RESEARCH = ['research', 'coord', 'trade', 'macro', 'gender', 'welfare', 'researcher', 'researcher2', 'researcher3']
+const GOV = ['pres', 'vp', 'treas', 'ec']
 const AREAS: Record<string, { label: string; who: string[]; owner: string }> = {
-  '/finance': { label: 'Finance', owner: 'finance', who: ['ed', 'pres', 'vp', 'treas', 'fah', 'finance', 'accountant', 'junior', 'cashier', 'iga'] },
-  '/projects': { label: 'Projects', owner: 'research', who: ['ed', 'pres', 'vp', 'treas', 'ec', 'research', 'coord', 'trade', 'macro', 'gender', 'welfare', 'researcher', 'researcher2', 'researcher3', 'fah', 'finance', 'accountant', 'partner', 'conf'] },
-  '/insights': { label: 'Insights', owner: 'research', who: ['ed', 'pres', 'vp', 'ec', 'editor', 'research', 'coord', 'trade', 'macro', 'gender', 'welfare', 'researcher', 'researcher2', 'researcher3', 'partner', 'pub'] },
-  '/events': { label: 'Events', owner: 'conf', who: ['ed', 'ea', 'pres', 'vp', 'conf', 'partner', 'pub', 'driver', 'store', 'iga'] },
-  '/letters': { label: 'Letters', owner: 'ea', who: ['ed', 'ea', 'pres', 'vp', 'research', 'partner', 'fah', 'editor'] },
-  '/operations': { label: 'Operations', owner: 'fah', who: ['ed', 'ea', 'fah', 'finance', 'it', 'store', 'driver'] },
-  '/members': { label: 'Members', owner: 'partner', who: ['ed', 'ea', 'pres', 'vp', 'partner', 'conf', 'pub', 'it'] },
-  '/overview': { label: 'Overview', owner: 'ed', who: ['ed', 'pres', 'vp', 'treas', 'ec', 'editor', 'research', 'partner', 'fah', 'finance'] },
+  '/desk': { label: 'Research desk', owner: 'research', who: ['ed', ...RESEARCH] },
+  '/ask': { label: 'Research assistant', owner: 'research', who: ['ed', ...RESEARCH] },
+  '/research': { label: 'Publications', owner: 'editor', who: ['ed', 'editor', 'pub', ...RESEARCH] },
+  '/projects': { label: 'Projects', owner: 'research', who: ['ed', ...GOV, ...RESEARCH, 'fah', 'finance', 'accountant', 'junior', 'partner', 'conf'] },
+  '/insights': { label: 'Insights', owner: 'research', who: ['ed', ...GOV, 'editor', ...RESEARCH, 'partner', 'pub', 'conf'] },
+  '/finance': { label: 'Finance', owner: 'finance', who: ['ed', ...GOV, 'fah', 'finance', 'accountant', 'junior', 'cashier', 'iga'] },
+  '/events': { label: 'Events', owner: 'conf', who: ['ed', 'ea', 'pres', 'vp', 'ec', 'conf', 'partner', 'pub', 'coord', 'fah', 'driver', 'iga'] },
+  '/letters': { label: 'Letters', owner: 'ea', who: ['ed', 'ea', 'pres', 'vp', 'editor', 'partner', 'pub', 'conf', 'fah'] },
+  '/operations': { label: 'Operations', owner: 'fah', who: ['ed', 'ea', 'fah', 'finance', 'it', 'store', 'driver', 'conf', 'iga'] },
+  '/members': { label: 'Members', owner: 'partner', who: ['ed', 'ea', 'pres', 'vp', 'ec', 'partner', 'conf', 'it'] },
+  '/overview': { label: 'Overview', owner: 'ed', who: ['ed', ...GOV, 'editor', 'fah', 'finance'] },
 }
+/* The two areas each role reaches for most, used for the phone dock. */
+const HOME: Record<string, string[]> = { ed: ['/overview', '/finance'], pres: ['/overview', '/projects'], vp: ['/overview', '/projects'], ec: ['/overview', '/projects'], treas: ['/overview', '/finance'], editor: ['/research', '/insights'], ea: ['/letters', '/events'], research: ['/projects', '/desk'], coord: ['/projects', '/events'], trade: ['/projects', '/desk'], macro: ['/projects', '/desk'], gender: ['/projects', '/desk'], welfare: ['/projects', '/desk'], researcher: ['/desk', '/research'], researcher2: ['/desk', '/research'], researcher3: ['/desk', '/research'], conf: ['/events', '/members'], partner: ['/projects', '/events'], pub: ['/research', '/insights'], fah: ['/operations', '/finance'], finance: ['/finance', '/projects'], accountant: ['/finance', '/projects'], junior: ['/finance', '/projects'], cashier: ['/finance', '/search'], iga: ['/events', '/finance'], it: ['/operations', '/members'], store: ['/operations', '/search'], driver: ['/operations', '/events'] }
+export const homeAreas = (id: string) => (HOME[id] || ['/search', '/companion']).filter(p => canOpen(id, p))
 const areaOf = (path: string) => Object.keys(AREAS).find(a => path === a || path.startsWith(a + '/'))
 export function canOpen(user: string, path: string) { if (user === 'ed') return true; const a = areaOf(path); if (!a) return SHARED.some(s => path === s || path.startsWith(s + '/')) || path === '/'; return AREAS[a].who.includes(user) }
 export const seesAccessLog = (user: string) => ['ed', 'it', 'pres'].includes(user)
