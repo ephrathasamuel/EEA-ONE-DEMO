@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowLeft, BookOpen, Check, ChevronDown, ChevronRight, ClipboardList, Copy, Database, Download, ExternalLink, FileSearch, Globe, History, Library, ListChecks, Plus, Quote, RefreshCw, Search, ShieldAlert, Trash2, Unlock, X } from 'lucide-react'
 import { Badge, PageHead, Sheet, downloadCSV, toast } from '../App'
+import { UiSelect } from '../UiSelect'
 import { useDemo } from '../state/store'
 import { analyze, type Passage } from '../research/engine'
 import { pubById } from '../research/corpus'
@@ -134,9 +135,9 @@ function FindTab({ store, addRow, log, openTable, save }: { store: Store; addRow
       <button type="button" className={`chip ${f.aboutEthiopia ? 'on' : ''}`} aria-pressed={f.aboutEthiopia} onClick={() => setFilter({ aboutEthiopia: !f.aboutEthiopia })}>{f.aboutEthiopia && <Check size={13} />}About Ethiopia</button>
       <button type="button" className={`chip ${f.ethiopianAuthors ? 'on' : ''}`} aria-pressed={f.ethiopianAuthors} onClick={() => setFilter({ ethiopianAuthors: !f.ethiopianAuthors })}>{f.ethiopianAuthors && <Check size={13} />}Ethiopian affiliation</button>
       <button type="button" className={`chip ${f.openOnly ? 'on' : ''}`} aria-pressed={f.openOnly} onClick={() => setFilter({ openOnly: !f.openOnly })}>{f.openOnly && <Check size={13} />}Open access only</button>
-      <label className="deskyear">Institution<select value={f.inst?.id || ''} onChange={e => { const i = insts.find(x => x.id === e.target.value); setFilter({ inst: i ? { id: i.id, name: i.name } : null }); if (!res && i) run(q, { ...f, inst: { id: i.id, name: i.name } }) }}><option value="">any</option>{insts.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</select></label>
+      <div className="deskfield wide"><span>Institution</span><UiSelect value={f.inst?.id || ''} options={[{ value: '', label: 'Any institution' }, ...insts.map(x => ({ value: x.id, label: x.name }))]} onChange={v => { const x = insts.find(y => y.id === v); const inst = x ? { id: x.id, name: x.name } : null; setFilter({ inst }); if (!res && x) run(q, { ...f, inst }) }} /></div>
       {f.topic && <button type="button" className="chip on" onClick={() => setFilter({ topic: null })}>Topic: {f.topic.name}<X size={13} /></button>}
-      <label className="deskyear">From<select value={f.from} onChange={e => setFilter({ from: e.target.value })}><option value="">any year</option>{['2010', '2015', '2020', '2023'].map(y => <option key={y}>{y}</option>)}</select></label>
+      <div className="deskfield"><span>From year</span><UiSelect value={f.from} options={[{ value: '', label: 'Any year' }, ...['2010', '2015', '2020', '2023'].map(y => ({ value: y, label: y }))]} onChange={v => setFilter({ from: v })} /></div>
     </div>
     {!res && !busy && !err && <div className="deskstart">
       <p>Search the way a senior researcher does: EEA's own work first, then the world's research on Ethiopia, then follow the citations.</p>
@@ -326,7 +327,7 @@ function TableTab({ rows, log, set, openFind }: { rows: Row[]; log: LogEntry[]; 
       <div className="evfields">
         <label>Setting<input value={r.setting} placeholder="Where, when, who" onChange={e => patch(r.id, { setting: e.target.value })} /></label>
         <label>Data<input value={r.data} placeholder="Survey, wave, sample size" onChange={e => patch(r.id, { data: e.target.value })} /></label>
-        <label>Method<select value={r.method} onChange={e => patch(r.id, { method: e.target.value })}><option value="">Choose the design</option>{METHODS.map(m => <option key={m}>{m}</option>)}</select></label>
+        <div className="evselect"><span>Method</span><UiSelect value={r.method} placeholder="Choose the design" options={METHODS} onChange={v => patch(r.id, { method: v })} /></div>
         <label className="wide">Main finding<input value={r.finding} placeholder="The result, with its size" onChange={e => patch(r.id, { finding: e.target.value })} /></label>
         <label className="wide">Limits<input value={r.limits} placeholder="What the design cannot show" onChange={e => patch(r.id, { limits: e.target.value })} /></label>
       </div>

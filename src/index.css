@@ -4802,3 +4802,45 @@ table.budget tr.total td{font-weight:700;border-bottom:0;font-size:15.5px}
 @keyframes ctoolin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.ctool{animation:none}}
 @media (max-width:760px){.ctoolrail{grid-auto-columns:78%}}
+
+/* desk: tabs stay in place; themed dropdowns with room for their focus ring */
+.desktabs{position:static;backdrop-filter:none}
+.deskfilters{gap:12px 10px;align-items:flex-end}
+.deskfield{display:grid;gap:6px;min-width:150px;padding:3px}
+.deskfield.wide{min-width:260px;flex:0 1 300px}
+.deskfield>span,.evselect>span{font-size:12px;color:var(--secondary);padding-left:2px}
+.deskfield .uiselectbtn,.evselect .uiselectbtn{min-height:40px;padding:8px 12px;font-size:13.5px}
+.evselect{display:grid;gap:4px}
+.evfields:has(.uiselect.open),.evrow:has(.uiselect.open){position:relative;z-index:6;overflow:visible}
+.uiselectlist{scrollbar-width:thin;scrollbar-color:rgba(54,184,234,.45) transparent}
+.uiselectlist::-webkit-scrollbar{width:8px}
+.uiselectlist::-webkit-scrollbar-track{background:transparent;margin:6px 0}
+.uiselectlist::-webkit-scrollbar-thumb{background:rgba(54,184,234,.4);border-radius:99px;border:2px solid transparent;background-clip:padding-box}
+.uiselectlist::-webkit-scrollbar-thumb:hover{background:rgba(54,184,234,.65);background-clip:padding-box}
+@media (max-width:760px){.deskfield,.deskfield.wide{flex:1 1 100%;min-width:0}}
+/* desk: more breathing room */
+.deskstats{gap:14px;margin:12px 0 24px}
+.deskstats div{padding:16px 18px}
+.desktabs{gap:8px;padding:6px;margin-bottom:28px}
+.desktabs button{padding:11px 16px;font-size:14px}
+.deskquery{padding:10px 10px 10px 18px;border-radius:16px}
+.deskquery input{font-size:16px}
+.deskfilters{margin:18px 0 8px;gap:14px 12px}
+.desksec{margin-top:34px}
+.desksec h3,.libstage h3{font-size:18px;margin-bottom:14px}
+.papers{gap:14px}
+.paper{padding:18px 20px;gap:10px}
+.papertitle{font-size:16px}
+.paperacts{gap:8px;margin-top:2px}
+.desksearched{gap:8px 16px;margin-bottom:16px;font-size:13.5px}
+.libgrid,.datagrid,.otherix{gap:14px}
+.libitem,.dataset{padding:18px 20px;gap:9px}
+.libstage{margin-bottom:36px}
+.libstages{gap:8px;margin-bottom:24px}
+.flowsteps{gap:14px}
+.flowsteps li{padding:18px 20px}
+.deskintro{margin-bottom:20px}
+.evrow{padding:18px 20px;gap:12px}
+.evfields{gap:12px}
+.planbox{padding:22px}
+@media (max-width:760px){.paper,.libitem,.dataset,.flowsteps li,.evrow{padding:15px 16px}.desksec{margin-top:28px}}
