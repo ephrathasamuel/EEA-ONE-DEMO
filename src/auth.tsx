@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, KeyRound, Lock, LogOut, ShieldCheck, History, UserCheck, Timer, Building2, Check } from 'lucide-react'
 import { people, useDemo } from './state/store'
 import { EmblemMark } from './Logo'
@@ -66,7 +66,7 @@ const AREAS: Record<string, { label: string; who: string[]; owner: string }> = {
   '/letters': { label: 'Letters', owner: 'ea', who: ['ed', 'ea', 'pres', 'vp', 'editor', 'partner', 'pub', 'conf', 'fah'] },
   '/operations': { label: 'Operations', owner: 'fah', who: ['ed', 'ea', 'fah', 'finance', 'it', 'store', 'driver', 'conf', 'iga'] },
   '/members': { label: 'Members', owner: 'partner', who: ['ed', 'ea', 'pres', 'vp', 'ec', 'partner', 'conf', 'it'] },
-  '/overview': { label: 'Overview', owner: 'ed', who: ['ed', ...GOV, 'editor', 'fah', 'finance'] },
+  '/overview': { label: 'Overview', owner: 'ed', who: ['ed', ...GOV, 'editor'] },
 }
 /* The two areas each role reaches for most, used for the phone dock. */
 const HOME: Record<string, string[]> = { ed: ['/overview', '/finance'], pres: ['/overview', '/projects'], vp: ['/overview', '/projects'], ec: ['/overview', '/projects'], treas: ['/overview', '/finance'], editor: ['/research', '/insights'], ea: ['/letters', '/events'], research: ['/projects', '/desk'], coord: ['/projects', '/events'], trade: ['/projects', '/desk'], macro: ['/projects', '/desk'], gender: ['/projects', '/desk'], welfare: ['/projects', '/desk'], researcher: ['/desk', '/research'], researcher2: ['/desk', '/research'], researcher3: ['/desk', '/research'], conf: ['/events', '/members'], partner: ['/projects', '/events'], pub: ['/research', '/insights'], fah: ['/operations', '/finance'], finance: ['/finance', '/projects'], accountant: ['/finance', '/projects'], junior: ['/finance', '/projects'], cashier: ['/finance', '/search'], iga: ['/events', '/finance'], it: ['/operations', '/members'], store: ['/operations', '/search'], driver: ['/operations', '/events'] }
@@ -161,9 +161,10 @@ export function Login() {
 
 /* ---------- Page shown when a role opens an area it does not own ---------- */
 export function NoAccess({ path, user }: { path: string; user: string }) {
-  const a = areaOf(path); const area = a ? AREAS[a] : null; const owner = area ? people.find(p => p.id === area.owner) : null
+  /* No use, no see: an area outside the role simply does not exist for it. The attempt is still logged. */
+  const a = areaOf(path); const area = a ? AREAS[a] : null
   useEffect(() => { logAccess({ who: user, kind: 'blocked', detail: `Tried to open ${area?.label || path}` }) }, [path, user, area])
-  return <div className="page"><section className="card noaccess"><span className="noaccessicon"><Lock size={26} /></span><h1>{area?.label || 'This page'} is not part of your role</h1><p>Each office keeps its own records. Your account, {nameOf(user)}, cannot open {area?.label || 'this page'}. The attempt was written to the access log.</p>{owner && <p>If you need something from {area!.label}, send a request or ask <b>{owner.name}</b>, {owner.role}.</p>}<div className="noaccessrow"><Link className="button primary" to="/today">Back to Today</Link><Link className="button secondary" to="/new">Send a request</Link></div></section></div>
+  return <Navigate to="/today" replace />
 }
 
 /* ---------- Access card for the Me page ---------- */
@@ -179,13 +180,13 @@ export function AccessPanel({ user }: { user: string }) {
       <div className="accesstop">
         <span className="accessrole"><ShieldCheck size={20} /><span><small>Your role</small><b>{people.find(p => p.id === user)?.role}</b></span></span>
         <span className="accessstat"><small>Approval limit</small><b>{lim ? `Br ${lim.toLocaleString('en-US')}` : 'None'}</b><em>{lim ? 'per request' : 'Approvals go to your team leader or office head'}</em></span>
-        <span className="accessstat"><small>Areas open to you</small><b>{user === 'ed' ? <>All {Object.keys(AREAS).length + 1}</> : <>{open.length + 1} <i>of {Object.keys(AREAS).length + 1}</i></>}</b><em>{user === 'ed' ? 'The only account that opens every area' : 'The rest stay with the offices that run them'}</em></span>
+        <span className="accessstat"><small>Your areas</small><b>{open.length + 1}</b><em>{user === 'ed' ? 'Oversight across every office' : 'The areas your work needs'}</em></span>
       </div>
       <div className="accessbody">
         <div><h3>What you do</h3><ul className="accessduties">{dutiesOf(user).map(d => <li key={d}><Check size={16} /><span>{d}</span></li>)}</ul></div>
         <div><h3>Areas</h3><ul className="accessareas">
-          <li className="on"><Check size={15} /><span><b>Today, chats, requests and research tools</b><small>Everyone</small></span></li>
-          {Object.entries(AREAS).map(([k, v]) => { const ok = canOpen(user, k); const owner = people.find(p => p.id === v.owner); return <li key={k} className={ok ? 'on' : ''}>{ok ? <Check size={15} /> : <Lock size={15} />}<span><b>{v.label}</b><small>{ok ? 'Open to you' : 'Kept with ' + (owner?.role || 'its office')}</small></span></li> })}
+          <li className="on"><Check size={15} /><span><b>Today, chats, requests and search</b><small>Your daily work</small></span></li>
+          {open.map(([k, v]) => <li key={k} className="on"><Check size={15} /><span><b>{v.label}</b><small>{v.owner === user ? 'You run this area' : 'Open to you'}</small></span></li>)}
         </ul></div>
       </div>
     </section>
