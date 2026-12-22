@@ -35,17 +35,7 @@ export function signOut(kind: 'signout' | 'timeout' = 'signout') { const s = rea
 export function touchSession() { const s = read<Session | null>(SESSION, null); if (s) write(SESSION, { ...s, last: Date.now() }) }
 /* Presenter mode: only the Executive Director's own sign in may switch roles for a demo. The session keeps
    who is presenting, so any other account can never become someone else. */
-const PRESENTERS = ['ed']
-export function canPresent() { const s = read<Session | null>(SESSION, null); return !!s && PRESENTERS.includes(s.presenter || s.user) }
-export function presenterOf() { const s = read<Session | null>(SESSION, null); return s?.presenter && s.presenter !== s.user ? s.presenter : null }
-export function switchAccount(from: string, to: string) {
-  const s = read<Session | null>(SESSION, null)
-  if (!s || !canPresent() || !people.some(p => p.id === to)) { logAccess({ who: s?.user || from, kind: 'blocked', detail: `Role switch to ${nameOf(to)} refused` }); return false }
-  const presenter = s.presenter || s.user
-  write(SESSION, { ...s, user: to, presenter, last: Date.now() })
-  logAccess({ who: to, kind: 'switch', detail: to === presenter ? `${nameOf(presenter)} returned to their own account` : `Presented by ${nameOf(presenter)}, from ${nameOf(from)}` }); ping(); return true
-}
-
+/* No role switching: every person signs in with their own account (all demo logins are on the sign in page). */
 async function fingerprint(user: string, pw: string) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`eea-one:${user}:${pw}`)); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32) }
 const nameOf = (id: string) => people.find(p => p.id === id)?.name || id
 
@@ -179,7 +169,7 @@ export function Login() {
       <ul className="loginpoints">
         <li><UserCheck size={18} /><span><b>Individual accounts</b><small>28 people, each with their own username and password</small></span></li>
         <li><Building2 size={18} /><span><b>Departments stay independent</b><small>Finance, letters, members and operations open only for the roles that run them</small></span></li>
-        <li><History size={18} /><span><b>Every sign in is recorded</b><small>Sign ins, wrong passwords, role switches and blocked pages go to the access log</small></span></li>
+        <li><History size={18} /><span><b>Every sign in is recorded</b><small>Sign ins, wrong passwords, access changes and blocked pages go to the access log</small></span></li>
         <li><Lock size={18} /><span><b>Locks after {MAX_TRIES} wrong tries</b><small>The account waits {LOCK_SEC} seconds before the next try</small></span></li>
         <li><Timer size={18} /><span><b>Signs out when idle</b><small>After {IDLE_MIN} minutes without activity</small></span></li>
       </ul>
