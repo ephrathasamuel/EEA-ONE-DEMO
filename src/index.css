@@ -5166,3 +5166,6 @@ html[data-theme=light] .emark{color:#1a8bb5}
 .lockupname small{font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--secondary)}
 .version .lockup,.storymedia.motto .lockup{justify-content:center}
 @media(max-width:760px){.lbrand .emark{width:38px;height:38px}}
+.emarksolid{fill:var(--emark-solid,#2f86c9)}
+:root{--emark-solid:#9fdcf3}
+html[data-theme=light]{--emark-solid:#1a6fa8}
