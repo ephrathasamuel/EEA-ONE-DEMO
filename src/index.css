@@ -5169,3 +5169,10 @@ html[data-theme=light] .emark{color:#1a8bb5}
 .emarksolid{fill:var(--emark-solid,#2f86c9)}
 :root{--emark-solid:#9fdcf3}
 html[data-theme=light]{--emark-solid:#1a6fa8}
+/* emblem a size up */
+.lbrand .emark,.loginlogo .emark{width:56px;height:56px}
+.railbrand .emblem,.railbrand .emblem.themed{width:54px!important;height:54px!important}
+.brand .emblem.themed{width:44px!important;height:44px!important}
+.appfooterbrand .emark,.lfoot .emark{width:42px;height:42px}
+.lockup .emark{width:68px;height:68px}
+@media(max-width:760px){.lbrand .emark{width:46px;height:46px}}
