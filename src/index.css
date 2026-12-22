@@ -3459,7 +3459,8 @@ html[data-theme=light] svg circle[stroke="rgba(255,255,255,.07)"]{stroke:rgba(13
 @media(max-width:760px){.bento{gap:16px}.tile,.card{padding:20px}}
 
 /* header: never overlap. Pulse keeps its size and drops low priority items as space shrinks */
-.topbar{overflow:hidden}
+.topbar{overflow-x:clip;overflow-y:visible}
+.bellpanel,.menupanel{background:rgb(var(--panel))}
 .pulse{flex:none}
 .topsearch{flex:0 1 330px}
 .persona{min-width:0;flex:0 1 auto}
