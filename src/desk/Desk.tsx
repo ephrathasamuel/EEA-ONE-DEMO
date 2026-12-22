@@ -5,7 +5,7 @@ import { Badge, PageHead, Sheet, downloadCSV, toast } from '../App'
 import { useDemo } from '../state/store'
 import { analyze, type Passage } from '../research/engine'
 import { pubById } from '../research/corpus'
-import { DEFAULT_FILTERS, STATUS_LABEL, buildUrl, fetchPage, keywords, trailUrl, type Filters, type Page, type Paper } from './openalex'
+import { DEFAULT_FILTERS, STATUS_LABEL, buildUrl, fetchInstitutions, fetchPage, keywords, otherIndexes, publishedVersion, trailUrl, type Facet, type Filters, type IndexResult, type Page, type Paper, type Version } from './openalex'
 import { CHECKED_ON, DATASETS, SEARCH_LINKS, STAGES, TOPICS, WORKFLOW, type Topic } from './library'
 
 // ---------- saved state ----------
@@ -13,9 +13,17 @@ const KEY = 'eea-one-desk-v1'
 export type Decision = 'include' | 'maybe' | 'exclude'
 export type Row = { id: string; title: string; year: number | null; authors: string; venue: string; status: string; link: string; cites: number; setting: string; data: string; method: string; finding: string; limits: string; decision: Decision; reason: string; added: string }
 export type LogEntry = { at: string; source: string; query: string; terms: string; filters: string; count: number | null; url: string; translated?: boolean }
-type Store = { table: Row[]; log: LogEntry[]; done: number[] }
-const EMPTY: Store = { table: [], log: [], done: [] }
-function load(): Store { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && Array.isArray(v.table) ? { ...EMPTY, ...v } : EMPTY } catch { return EMPTY } }
+export type Saved = { id: string; q: string; terms: string; f: Filters; total: number; ids: string[]; at: string; checked?: string; fresh?: number; freshTitles?: string[] }
+type Store = { table: Row[]; log: LogEntry[]; done: number[]; saved: Saved[]; plan: Record<string, string> }
+const EMPTY: Store = { table: [], log: [], done: [], saved: [], plan: {} }
+function load(): Store {
+  try {
+    const v = JSON.parse(localStorage.getItem(KEY) || 'null')
+    if (!v || typeof v !== 'object') return EMPTY
+    const okDate = (x: unknown) => typeof x === 'string' && !isNaN(Date.parse(x))
+    return { table: Array.isArray(v.table) ? v.table.filter((r: Row) => r && typeof r.id === 'string' && typeof r.title === 'string').map((r: Row) => ({ ...r, setting: r.setting || '', data: r.data || '', method: r.method || '', finding: r.finding || '', limits: r.limits || '', reason: r.reason || '', authors: r.authors || '', status: r.status || '', link: r.link || '', decision: ['include', 'maybe', 'exclude'].includes(r.decision) ? r.decision : 'maybe', cites: Number(r.cites) || 0 })) : [], log: Array.isArray(v.log) ? v.log.filter((l: LogEntry) => l && okDate(l.at) && typeof l.source === 'string').map((l: LogEntry) => ({ ...l, terms: String(l.terms ?? ''), filters: String(l.filters ?? ''), url: String(l.url ?? '') })) : [], done: Array.isArray(v.done) ? v.done.filter((n: unknown) => typeof n === 'number') : [], saved: Array.isArray(v.saved) ? v.saved.filter((x: Saved) => x && typeof x.id === 'string' && okDate(x.at) && x.f && Array.isArray(x.ids)) : [], plan: v.plan && typeof v.plan === 'object' ? v.plan : {} }
+  } catch { return EMPTY }
+}
 function useStore(): [Store, (f: (s: Store) => Store) => void] {
   const [s, set] = useState<Store>(load)
   useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* storage full or blocked */ } }, [s])
@@ -39,8 +47,8 @@ const ASK: Record<string, string> = {
   'Review or synthesis': 'What was the search date and inclusion rule? Which studies could be missing?',
 }
 
-type Tab = 'find' | 'workflow' | 'library' | 'data' | 'table' | 'log'
-const fmtTime = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+type Tab = 'find' | 'workflow' | 'library' | 'data' | 'plan' | 'table' | 'log'
+const fmtTime = (iso: string) => isNaN(Date.parse(iso)) ? 'unknown time' : new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 const filterText = (f: Filters) => [f.sort === 'cited' ? 'most cited' : f.sort === 'recent' ? 'newest' : 'relevance', f.aboutEthiopia && 'about Ethiopia', f.ethiopianAuthors && 'Ethiopian authors', f.openOnly && 'free full text only', f.from && `from ${f.from}`].filter(Boolean).join(', ')
 
 export function ResearchDesk() {
@@ -52,7 +60,7 @@ export function ResearchDesk() {
   const addRow = (p: Paper) => update(s => s.table.some(r => r.id === p.id) ? s : { ...s, table: [...s.table, { id: p.id, title: p.title, year: p.year, authors: p.authors.join(', ') + (p.moreAuthors ? ` and ${p.moreAuthors} more` : ''), venue: p.venue, status: STATUS_LABEL[p.status], link: p.link, cites: p.cites, setting: '', data: '', method: '', finding: '', limits: '', decision: 'maybe', reason: '', added: new Date().toISOString() }] })
   const log = (e: LogEntry) => update(s => ({ ...s, log: [e, ...s.log].slice(0, 200) }))
   const sources = STAGES.reduce((n, s) => n + s.items.length, 0)
-  const tabs: [Tab, string, React.ElementType, number?][] = [['find', T('Find research', 'ጥናት ፈልግ'), Search], ['workflow', T('Senior workflow', 'የልምድ ባለሙያ ሂደት'), ListChecks], ['library', T('Source library', 'የምንጮች ቤተ መጻሕፍት'), Library], ['data', T('Data finder', 'መረጃ ፈላጊ'), Database], ['table', T('Evidence table', 'የማስረጃ ሰንጠረዥ'), ClipboardList, store.table.length], ['log', T('Search log', 'የፍለጋ መዝገብ'), History, store.log.length]]
+  const tabs: [Tab, string, React.ElementType, number?][] = [['find', T('Find research', 'ጥናት ፈልግ'), Search], ['workflow', T('Senior workflow', 'የልምድ ባለሙያ ሂደት'), ListChecks], ['library', T('Source library', 'የምንጮች ቤተ መጻሕፍት'), Library], ['data', T('Data finder', 'መረጃ ፈላጊ'), Database], ['plan', T('Project plan', 'የፕሮጀክት ዕቅድ'), ClipboardList], ['table', T('Evidence table', 'የማስረጃ ሰንጠረዥ'), FileSearch, store.table.length], ['log', T('Search log', 'የፍለጋ መዝገብ'), History, store.log.length]]
   return <div className="page deskpage">
     <PageHead title={T('Research desk', 'የጥናት ዴስክ')} sub={T('From the first question to the policy brief. EEA research first, then the world\u2019s: live papers with citation trails, the right Ethiopian sources for every stage, and a record of every search so the work can be repeated.', 'ከመጀመሪያው ጥያቄ እስከ የፖሊሲ ማስታወሻ። መጀመሪያ የEEA ጥናቶች፣ ከዚያ የዓለም ጥናቶች።')} />
     <div className="deskstats">
@@ -61,19 +69,23 @@ export function ResearchDesk() {
       <div><b>{DATASETS.length}</b><small>{T('Ethiopia datasets', 'የኢትዮጵያ መረጃ ስብስቦች')}</small></div>
       <div><b>{store.table.length} · {store.log.length}</b><small>{T('saved papers · searches', 'የተቀመጡ ጥናቶች · ፍለጋዎች')}</small></div>
     </div>
-    <div className="desktabs" role="tablist">{tabs.map(([id, label, Icon, n]) => <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? 'on' : ''} onClick={() => go(id)}><Icon size={16} /><span>{label}</span>{n ? <em>{n}</em> : null}</button>)}</div>
-    {tab === 'find' && <FindTab store={store} addRow={addRow} log={log} openTable={() => go('table')} />}
+    <nav className="desktabs" aria-label="Research desk sections">{tabs.map(([id, label, Icon, n]) => <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} className={tab === id ? 'on' : ''} onClick={() => go(id)}><Icon size={16} /><span>{label}</span>{n ? <em>{n}</em> : null}</button>)}</nav>
+    {tab === 'find' && <FindTab store={store} addRow={addRow} log={log} openTable={() => go('table')} save={sv => update(s => ({ ...s, saved: [sv, ...s.saved.filter(x => x.id !== sv.id)].slice(0, 30) }))} />}
+    {tab === 'plan' && <PlanTab plan={store.plan} set={(k, v) => update(s => ({ ...s, plan: { ...s.plan, [k]: v } }))} />}
     {tab === 'workflow' && <WorkflowTab done={store.done} toggle={n => update(s => ({ ...s, done: s.done.includes(n) ? s.done.filter(x => x !== n) : [...s.done, n] }))} openStage={id => { setStage(id); go('library') }} openFind={() => go('find')} />}
     {tab === 'library' && <LibraryTab stage={stage} setStage={setStage} q={sp.get('q') || ''} log={log} />}
     {tab === 'data' && <DataTab q={sp.get('q') || ''} log={log} />}
     {tab === 'table' && <TableTab rows={store.table} log={store.log} set={rows => update(s => ({ ...s, table: rows }))} openFind={() => go('find')} />}
-    {tab === 'log' && <LogTab log={store.log} clear={() => update(s => ({ ...s, log: [] }))} />}
+    {tab === 'log' && <LogTab log={store.log} clear={() => update(s => ({ ...s, log: [] }))} saved={store.saved} setSaved={sv => update(s => ({ ...s, saved: sv }))} open={sv => { const n = new URLSearchParams(); n.set('tab', 'find'); n.set('q', sv.q); setSp(n, { replace: true }) }} />}
     <p className="deskfoot">{T('Links and access details checked on', 'አገናኞቹ የተረጋገጡበት ቀን')} {CHECKED_ON}. {T('Live search uses OpenAlex, an open index. Outside papers are not reviewed by EEA.', 'የውጭ ጥናቶች በEEA አልተገመገሙም።')}</p>
   </div>
 }
 
 // ---------- Find ----------
-function FindTab({ store, addRow, log, openTable }: { store: Store; addRow: (p: Paper) => void; log: (e: LogEntry) => void; openTable: () => void }) {
+function FindTab({ store, addRow, log, openTable, save }: { store: Store; addRow: (p: Paper) => void; log: (e: LogEntry) => void; openTable: () => void; save: (s: Saved) => void }) {
+  const [insts, setInsts] = useState<(Facet & { works: number })[]>([])
+  const [others, setOthers] = useState<(IndexResult | null)[] | null>(null)
+  useEffect(() => { fetchInstitutions().then(setInsts).catch(() => setInsts([])) }, [])
   const [sp, setSp] = useSearchParams()
   const [q, setQ] = useState(sp.get('q') || '')
   const [f, setF] = useState<Filters>(DEFAULT_FILTERS)
@@ -81,30 +93,34 @@ function FindTab({ store, addRow, log, openTable }: { store: Store; addRow: (p: 
   const [busy, setBusy] = useState(false); const [err, setErr] = useState('')
   const [eea, setEea] = useState<Passage[]>([])
   const [trail, setTrail] = useState<{ stack: { p: Paper; dir: 'citedBy' | 'refs' }[] } | null>(null)
-  const ctl = useRef<AbortController | null>(null)
+  const ctl = useRef<AbortController | null>(null); const gen = useRef(0); const lastQ = useRef(sp.get('q') || '')
   const saved = useMemo(() => new Set(store.table.map(r => r.id)), [store.table])
   const run = async (text: string, filters: Filters, n = 1) => {
-    const t = text.trim(); if (!t) return
+    const t = text.trim(); if (!t && !filters.inst && !filters.topic) return
     const kw = keywords(t)
-    if (!kw.terms) { setErr('empty'); setRes(null); return }
-    if (n === 1) { const r = analyze(t); setEea([...r.claims, ...r.extra, ...(r.decision === 'abstain' ? r.nearest : [])].map(h => h.p).slice(0, 3)) }
+    if (!kw.terms && !filters.inst && !filters.topic) { ctl.current?.abort(); gen.current++; setBusy(false); setErr('empty'); setRes(null); setEea([]); setOthers(null); return }
+    if (n === 1) lastQ.current = t
+    const my = ++gen.current
+    if (n === 1 && kw.terms) { const r = analyze(t); setEea([...r.claims, ...r.extra, ...(r.decision === 'abstain' ? r.nearest : [])].map(h => h.p).slice(0, 3)) }
     ctl.current?.abort(); const c = new AbortController(); ctl.current = c
     setBusy(true); setErr('')
     let relaxed = n > 1 ? !!res?.relaxed : false
     let url = buildUrl(kw.terms, filters, n, relaxed)
     try {
       let page = await fetchPage(url, c.signal)
+      if (n === 1) setEea(e => kw.terms ? e : [])
       if (n === 1 && page.total < 5 && kw.terms.includes(' ')) { relaxed = true; url = buildUrl(kw.terms, filters, 1, true); page = await fetchPage(url, c.signal) }
-      if (c.signal.aborted) return
-      setRes(prev => n > 1 && prev ? { ...prev, n, page: { ...page, papers: [...prev.page.papers, ...page.papers] } } : { q: t, terms: kw.terms, translated: kw.translated, page, f: filters, n, relaxed })
+      if (c.signal.aborted || my !== gen.current) return
+      setRes(prev => n > 1 && prev && prev.page.url.split('&page=')[0] === url.split('&page=')[0] ? { ...prev, n, page: { ...page, papers: [...prev.page.papers, ...page.papers] } } : { q: t, terms: kw.terms, translated: kw.translated, page, f: filters, n, relaxed })
       if (n === 1) log({ at: page.at, source: 'OpenAlex (titles and abstracts)', query: t, terms: (relaxed ? 'any of: ' : '') + kw.terms + (filters.aboutEthiopia && !/ethiopi/i.test(kw.terms) ? ' Ethiopia' : ''), filters: relaxed ? 'best matches first (no work matched every term)' : filterText(filters), count: page.total, url, translated: kw.translated })
-      if (sp.get('q') !== t) { const nx = new URLSearchParams(sp); nx.set('q', t); setSp(nx, { replace: true }) }
-    } catch (e) { if (!c.signal.aborted) setErr((e as Error).message === 'busy' ? 'busy' : 'offline') }
-    finally { if (ctl.current === c) setBusy(false) }
+      if (n === 1 && kw.terms) { setOthers(null); otherIndexes(kw.terms + (filters.aboutEthiopia && !/ethiopi/i.test(kw.terms) ? ' Ethiopia' : ''), c.signal).then(o => { if (!c.signal.aborted && my === gen.current) setOthers(o) }).catch(() => {}) } else if (n === 1) setOthers(null)
+      if (t && sp.get('q') !== t) { const nx = new URLSearchParams(sp); nx.set('q', t); setSp(nx, { replace: true }) }
+    } catch (e) { if (!c.signal.aborted && my === gen.current) setErr((e as Error).message === 'busy' ? 'busy' : 'offline') }
+    finally { if (my === gen.current) setBusy(false) }
   }
   useEffect(() => { if (q) run(q, f) }, []) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => ctl.current?.abort(), [])
-  const setFilter = (patch: Partial<Filters>) => { const nf = { ...f, ...patch }; setF(nf); if (res) run(res.q, nf) }
+  const setFilter = (patch: Partial<Filters>) => { const nf = { ...f, ...patch }; setF(nf); if (res || busy || lastQ.current) run(lastQ.current || q, nf) }
   const linkQ = res?.terms ? res.terms + (res.f.aboutEthiopia && !/ethiopi/i.test(res.terms) ? ' Ethiopia' : '') : keywords(q).terms
   const examples = ['fertilizer adoption', 'productive safety net program', 'exchange rate devaluation inflation', 'women land certification', 'ጤፍ ምርት ማዳበሪያ']
   return <div className="deskfind">
@@ -116,8 +132,10 @@ function FindTab({ store, addRow, log, openTable }: { store: Store; addRow: (p: 
     <div className="deskfilters">
       <div className="segmented" role="group" aria-label="Sort">{([['relevant', 'Most relevant'], ['cited', 'Most cited'], ['recent', 'Newest']] as const).map(([k, l]) => <button key={k} type="button" className={f.sort === k ? 'selected' : ''} onClick={() => setFilter({ sort: k })}>{l}</button>)}</div>
       <button type="button" className={`chip ${f.aboutEthiopia ? 'on' : ''}`} aria-pressed={f.aboutEthiopia} onClick={() => setFilter({ aboutEthiopia: !f.aboutEthiopia })}>{f.aboutEthiopia && <Check size={13} />}About Ethiopia</button>
-      <button type="button" className={`chip ${f.ethiopianAuthors ? 'on' : ''}`} aria-pressed={f.ethiopianAuthors} onClick={() => setFilter({ ethiopianAuthors: !f.ethiopianAuthors })}>{f.ethiopianAuthors && <Check size={13} />}Ethiopian institution authors</button>
-      <button type="button" className={`chip ${f.openOnly ? 'on' : ''}`} aria-pressed={f.openOnly} onClick={() => setFilter({ openOnly: !f.openOnly })}>{f.openOnly && <Check size={13} />}Free full text only</button>
+      <button type="button" className={`chip ${f.ethiopianAuthors ? 'on' : ''}`} aria-pressed={f.ethiopianAuthors} onClick={() => setFilter({ ethiopianAuthors: !f.ethiopianAuthors })}>{f.ethiopianAuthors && <Check size={13} />}Ethiopian affiliation</button>
+      <button type="button" className={`chip ${f.openOnly ? 'on' : ''}`} aria-pressed={f.openOnly} onClick={() => setFilter({ openOnly: !f.openOnly })}>{f.openOnly && <Check size={13} />}Open access only</button>
+      <label className="deskyear">Institution<select value={f.inst?.id || ''} onChange={e => { const i = insts.find(x => x.id === e.target.value); setFilter({ inst: i ? { id: i.id, name: i.name } : null }); if (!res && i) run(q, { ...f, inst: { id: i.id, name: i.name } }) }}><option value="">any</option>{insts.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}</select></label>
+      {f.topic && <button type="button" className="chip on" onClick={() => setFilter({ topic: null })}>Topic: {f.topic.name}<X size={13} /></button>}
       <label className="deskyear">From<select value={f.from} onChange={e => setFilter({ from: e.target.value })}><option value="">any year</option>{['2010', '2015', '2020', '2023'].map(y => <option key={y}>{y}</option>)}</select></label>
     </div>
     {!res && !busy && !err && <div className="deskstart">
@@ -125,24 +143,31 @@ function FindTab({ store, addRow, log, openTable }: { store: Store; addRow: (p: 
       <div className="examples">{examples.map(x => <button type="button" className="chip" key={x} onClick={() => { setQ(x); run(x, f) }}>{x}</button>)}</div>
     </div>}
     {err === 'empty' && <div className="nomatch"><b>Nothing to search yet.</b><p>Add a few content words, for example a crop, a policy or a place.</p></div>}
-    {(err === 'offline' || err === 'busy') && <div className="nomatch"><b>{err === 'busy' ? 'OpenAlex is busy right now.' : 'Live search could not reach OpenAlex.'}</b><p>{err === 'busy' ? 'Wait a few seconds and try again.' : 'There may be no internet connection. EEA results below and the search links still work.'}</p><button className="button secondary small" type="button" onClick={() => run(q, f)}><RefreshCw size={15} />Try again</button></div>}
+    {(err === 'offline' || err === 'busy') && <div className="nomatch" role="alert"><b>{err === 'busy' ? 'OpenAlex is busy right now.' : 'Live search could not reach OpenAlex.'}</b><p>{err === 'busy' ? 'Wait a few seconds and try again.' : 'There may be no internet connection. EEA results below and the search links still work.'}</p><button className="button secondary small" type="button" onClick={() => run(q, f)}><RefreshCw size={15} />Try again</button></div>}
     {eea.length > 0 && (res || err) && <section className="desksec">
       <h3><BookOpen size={17} />From EEA publications <Badge tone="green">EEA source</Badge></h3>
       <ol className="claims">{eea.map(p => { const pub = pubById(p.pub)!; return <li key={p.id}><blockquote>{p.text}</blockquote><Link className="citechip" to={`/companion/${p.pub}${p.secN ? '?s=' + p.section : ''}`}>{pub.code} · {p.secTitle} · p. {p.page}</Link></li> })}</ol>
     </section>}
     {res && <section className="desksec">
       <h3><Globe size={17} />Outside research <Badge tone="gray">Not reviewed by EEA</Badge></h3>
-      <div className="desksearched">
+      <div className="desksearched" role="status" aria-live="polite">
         <span>Searched OpenAlex titles and abstracts for <b>{res.terms}</b>{res.f.aboutEthiopia && !/ethiopi/i.test(res.terms) ? <> + <b>Ethiopia</b></> : null}</span>
         <span>{res.page.total.toLocaleString()} works · {res.relaxed ? 'best matches first' : filterText(res.f)} · {fmtTime(res.page.at)}</span>
         {res.relaxed && <span className="deskwarn">No work matched every term, so these match some of them, with the closest matches first. Read titles carefully, or shorten your question to the key words.</span>}
         {res.translated && <span className="deskwarn">Your Amharic question was turned into English search terms with the EEA glossary. Check them, and edit the box if they miss your meaning.</span>}
         <a className="textlink" href={res.page.url} target="_blank" rel="noreferrer">See the exact query <ExternalLink size={13} /></a>
+        <button type="button" className="textlink savebtn" disabled={store.saved.some(x => x.id === res.page.url)} onClick={() => { save({ id: res.page.url, q: res.q, terms: res.terms, f: res.f, total: res.page.total, ids: res.page.papers.map(p => p.id), at: new Date().toISOString() }); toast('Search saved. Check it for new papers in the Search log') }}>{store.saved.some(x => x.id === res.page.url) ? <><Check size={13} />Saved</> : <><Plus size={13} />Save this search</>}</button>
+        {(() => { const c = new Map<string, { id: string; name: string; n: number }>(); res.page.papers.forEach(p => { if (p.topicId) { const x = c.get(p.topicId) || { id: p.topicId, name: p.topic, n: 0 }; x.n++; c.set(p.topicId, x) } }); const top = [...c.values()].filter(x => x.n > 1).sort((a, b) => b.n - a.n).slice(0, 4); return top.length && !res.f.topic ? <span className="desktopics">Topics in these results: {top.map(t => <button type="button" key={t.id} className="chip" onClick={() => setFilter({ topic: { id: t.id, name: t.name } })}>{t.name} ({t.n})</button>)}</span> : null })()}
       </div>
       {res.page.papers.length === 0 ? <div className="nomatch"><b>No works matched every term.</b><p>Remove a word, switch off a filter, or try a synonym. A thin result here does not mean the topic is unstudied: try the sources below.</p></div>
         : <div className="papers">{res.page.papers.map(p => <PaperCard key={p.id} p={p} saved={saved.has(p.id)} onAdd={() => { addRow(p); toast('Added to your evidence table') }} onTrail={dir => setTrail({ stack: [{ p, dir }] })} />)}</div>}
       {res.page.papers.length < res.page.total && res.page.papers.length >= 15 * res.n && <button type="button" className="button secondary deskmore" disabled={busy} onClick={() => run(res.q, res.f, res.n + 1)}>{busy ? 'Loading…' : 'Show 15 more'}</button>}
       {store.table.length > 0 && <button type="button" className="textlink deskgo" onClick={openTable}>Open your evidence table ({store.table.length}) <ChevronRight size={15} /></button>}
+    </section>}
+    {others && others.some(Boolean) && <section className="desksec">
+      <h3><Database size={17} />Other live indexes <Badge tone="gray">Not reviewed by EEA</Badge></h3>
+      <p className="muted">Indexes cover different journals, so a senior checks more than one. Counts are each index's own; they overlap.</p>
+      <div className="otherix">{others.map((o, i) => o ? <article key={o.name} className="libitem"><a className="libname" href={o.url} target="_blank" rel="noreferrer">{o.name}<ExternalLink size={13} /></a><small className="muted">{o.what} · {o.total.toLocaleString()} records</small><ol>{o.hits.map(h => <li key={h.url}><a href={h.url} target="_blank" rel="noreferrer">{h.title}</a><small>{[h.venue, h.year].filter(Boolean).join(' · ')}</small></li>)}</ol></article> : <article key={i} className="libitem"><b>{['Crossref', 'DOAJ', 'Europe PMC'][i]}</b><small className="muted">Did not answer. Try again later.</small></article>)}</div>
     </section>}
     {(res || err) && linkQ && <section className="desksec">
       <h3><FileSearch size={17} />Search the same in</h3>
@@ -154,7 +179,8 @@ function FindTab({ store, addRow, log, openTable }: { store: Store; addRow: (p: 
 }
 
 function PaperCard({ p, saved, onAdd, onTrail, compact }: { p: Paper; saved: boolean; onAdd: () => void; onTrail: (d: 'citedBy' | 'refs') => void; compact?: boolean }) {
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(false); const [ver, setVer] = useState<Version | 'busy' | 'error' | null>(null); const [copies, setCopies] = useState(false)
+  const checkVersion = () => { setVer('busy'); publishedVersion(p).then(setVer, () => setVer('error')) }
   return <article className={`paper ${p.retracted ? 'retracted' : ''}`}>
     <a className="papertitle" href={p.link} target="_blank" rel="noreferrer">{p.title}</a>
     <p className="papermeta">{p.authors.join(', ')}{p.moreAuthors ? ` and ${p.moreAuthors} more` : ''}{p.year ? ` · ${p.year}` : ''}{p.venue ? ` · ${p.venue}` : ''}</p>
@@ -162,12 +188,19 @@ function PaperCard({ p, saved, onAdd, onTrail, compact }: { p: Paper; saved: boo
       {p.retracted && <Badge tone="red"><ShieldAlert size={12} /> Retracted</Badge>}
       <Badge tone={p.status === 'journal' ? 'blue' : p.status === 'unknown' ? 'gray' : 'amber'}>{STATUS_LABEL[p.status]}</Badge>
       {p.inDoaj && <Badge tone="green">Journal listed in DOAJ</Badge>}
-      {p.ethiopian && <Badge tone="green">Ethiopian institution author</Badge>}
+      {p.ethiopian && <Badge tone="green">Ethiopian affiliation listed</Badge>}
       <span className="papercites" title="Citation counts differ between indexes">Cited {p.cites.toLocaleString()} times in OpenAlex</span>
     </div>
     {!compact && open && p.abstract && <p className="paperabs">{p.abstract}</p>}
+    {copies && <ul className="copies">{p.copies.map(c => <li key={c.url}><a href={c.url} target="_blank" rel="noreferrer">{c.source}</a><small>{c.version}</small></li>)}</ul>}
+    {ver === 'busy' && <p className="vernote">Checking Crossref for a journal version…</p>}
+    {ver === 'error' && <p className="vernote">Could not reach Crossref. Try again later.</p>}
+    {ver && typeof ver === 'object' && (ver.found ? <p className="vernote found">A journal version with the same title exists: <a href={ver.url} target="_blank" rel="noreferrer">{ver.journal}{ver.year ? `, ${ver.year}` : ''}</a>. Read and cite that version; results can change after review.</p> : <p className="vernote">No journal version with this title found in Crossref. It may still be under review, or published under a new title.</p>)}
     <div className="paperacts">
       {p.oaUrl && <a className="button secondary small" href={p.oaUrl} target="_blank" rel="noreferrer"><Unlock size={14} />Free full text</a>}
+      {p.copies.length > 1 && <button type="button" className="button ghost small" aria-expanded={copies} onClick={() => setCopies(!copies)}>{p.copies.length} free copies</button>}
+      {!p.oaUrl && <a className="button ghost small" href={`https://core.ac.uk/search?q=${encodeURIComponent('"' + p.title + '"')}`} target="_blank" rel="noreferrer"><Unlock size={14} />Look for a copy in CORE</a>}
+      {(p.status === 'working' || p.status === 'unknown') && ver === null && <button type="button" className="button ghost small" onClick={checkVersion}><RefreshCw size={14} />Published since?</button>}
       {!compact && p.abstract && <button type="button" className="button ghost small" aria-expanded={open} onClick={() => setOpen(!open)}><ChevronDown size={14} className={open ? 'flip' : ''} />Abstract</button>}
       <button type="button" className="button ghost small" disabled={!p.cites} onClick={() => onTrail('citedBy')}>Cited by {p.cites.toLocaleString()}</button>
       <button type="button" className="button ghost small" disabled={!p.refs} onClick={() => onTrail('refs')}>References {p.refs}</button>
@@ -180,7 +213,7 @@ function TrailSheet({ stack, setStack, saved, onAdd, log }: { stack: { p: Paper;
   const top = stack[stack.length - 1]; const [page, setPage] = useState<Page | null>(null); const [err, setErr] = useState(false)
   useEffect(() => {
     const c = new AbortController(); setPage(null); setErr(false); const url = trailUrl(top.p.id, top.dir)
-    fetchPage(url, c.signal).then(pg => { setPage(pg); log({ at: pg.at, source: top.dir === 'citedBy' ? 'OpenAlex citation trail (forward)' : 'OpenAlex citation trail (backward)', query: top.p.title, terms: top.p.id, filters: 'sorted by citations', count: pg.total, url }) }).catch(() => { if (!c.signal.aborted) setErr(true) })
+    fetchPage(url, c.signal).then(pg => { if (c.signal.aborted) return; setPage(pg); log({ at: pg.at, source: top.dir === 'citedBy' ? 'OpenAlex citation trail (forward)' : 'OpenAlex citation trail (backward)', query: top.p.title, terms: top.p.id, filters: 'sorted by citations', count: pg.total, url }) }).catch(() => { if (!c.signal.aborted) setErr(true) })
     return () => c.abort()
   }, [top.p.id, top.dir]) // eslint-disable-line react-hooks/exhaustive-deps
   const title = top.dir === 'citedBy' ? 'Papers that cite this' : 'What this paper cites'
@@ -307,14 +340,33 @@ function TableTab({ rows, log, set, openFind }: { rows: Row[]; log: LogEntry[]; 
 }
 
 // ---------- Search log ----------
-function LogTab({ log, clear }: { log: LogEntry[]; clear: () => void }) {
+function SavedSearches({ saved, setSaved, open }: { saved: Saved[]; setSaved: (s: Saved[]) => void; open: (s: Saved) => void }) {
+  const [busy, setBusy] = useState('')
+  const check = async (sv: Saved) => {
+    setBusy(sv.id)
+    try {
+      const pg = await fetchPage(buildUrl(sv.terms, { ...sv.f, sort: 'recent' }), undefined, true)
+      const fresh = pg.papers.filter(p => !sv.ids.includes(p.id))
+      const grew = Math.max(0, pg.total - sv.total)
+      setSaved(saved.map(x => x.id === sv.id ? { ...x, checked: new Date().toISOString(), fresh: Math.max(grew, 0), freshTitles: fresh.slice(0, 3).map(p => p.title), ids: [...new Set([...x.ids, ...pg.papers.map(p => p.id)])], total: pg.total } : x))
+      toast(grew ? `${grew} new since you saved it` : 'Nothing new since last check')
+    } catch { toast('Could not reach OpenAlex') } finally { setBusy('') }
+  }
+  return <section className="desksec savedsec">
+    <h3><History size={17} />Saved searches</h3>
+    {!saved.length ? <p className="muted">Save a search on the Find tab and check it here for papers that appeared since, the way seniors keep up with a field.</p> :
+    <ol className="logs">{saved.map(sv => <li key={sv.id}><time>Saved {fmtTime(sv.at)}</time><div><b>“{sv.terms || sv.f.inst?.name || sv.f.topic?.name}”</b><small>{filterText(sv.f)}{sv.f.inst ? ` · ${sv.f.inst.name}` : ''} · {sv.total.toLocaleString()} works{sv.checked ? ` · checked ${fmtTime(sv.checked)}: ${sv.fresh ? sv.fresh + ' new' : 'nothing new'}` : ''}</small>{sv.freshTitles && sv.fresh ? <ul className="freshlist">{sv.freshTitles.map(t => <li key={t}>{t}</li>)}</ul> : null}</div><div className="flowacts"><button type="button" className="button secondary small" disabled={busy === sv.id} onClick={() => check(sv)}>{busy === sv.id ? 'Checking…' : 'Check for new'}</button><button type="button" className="button ghost small" onClick={() => open(sv)}>Open</button><button type="button" className="iconbutton" aria-label="Delete saved search" onClick={() => setSaved(saved.filter(x => x.id !== sv.id))}><Trash2 size={15} /></button></div></li>)}</ol>}
+  </section>
+}
+
+function LogTab({ log, clear, saved, setSaved, open }: { log: LogEntry[]; clear: () => void; saved: Saved[]; setSaved: (s: Saved[]) => void; open: (s: Saved) => void }) {
   const [confirm, setConfirm] = useState(false)
   const report = () => {
     const db = [...new Set(log.map(l => l.source))]
     return `Search record (EEA One Research desk)\nSources searched: ${db.join('; ')}\nPeriod: ${log.length ? fmtTime(log[log.length - 1].at) + ' to ' + fmtTime(log[0].at) : ''}\n\n` + log.slice().reverse().map((l, i) => `${i + 1}. ${fmtTime(l.at)} | ${l.source} | "${l.terms}" | ${l.filters}${l.count !== null ? ` | ${l.count} records` : ''}\n   ${l.url}`).join('\n')
   }
-  if (!log.length) return <div className="empty desksec"><History size={26} /><b>No searches yet</b><p className="muted">Every live search, citation trail and outside link you open is recorded here with its date, terms and filters, so your literature search can be reported and repeated, as PRISMA 2020 asks.</p></div>
-  return <div className="desklog">
+  if (!log.length) return <><SavedSearches saved={saved} setSaved={setSaved} open={open} /><div className="empty desksec"><History size={26} /><b>No searches yet</b><p className="muted">Every live search, citation trail and outside link you open is recorded here with its date, terms and filters, so your literature search can be reported and repeated, as PRISMA 2020 asks.</p></div></>
+  return <div className="desklog"><SavedSearches saved={saved} setSaved={setSaved} open={open} />
     <div className="tablebar">
       <p className="muted">{log.length} searches recorded on this device.</p>
       <div className="flowacts">
@@ -324,5 +376,31 @@ function LogTab({ log, clear }: { log: LogEntry[]; clear: () => void }) {
       </div>
     </div>
     <ol className="logs">{log.map((l, i) => <li key={i}><time>{fmtTime(l.at)}</time><div><b>{l.source}</b><p>“{l.terms}”{l.translated ? ' (from an Amharic question)' : ''}</p><small>{l.filters}{l.count !== null ? ` · ${l.count.toLocaleString()} records` : ''}</small></div><a className="iconbutton" href={l.url} target="_blank" rel="noreferrer" aria-label="Run this search again"><ExternalLink size={15} /></a></li>)}</ol>
+  </div>
+}
+
+// ---------- Project plan: the three gaps the lifecycle research found ----------
+const DMP = ['Where raw data is stored, encrypted, with a backup', 'Who can access identifiable data, and how access is removed', 'How names and phone numbers are separated from answers', 'Consent wording covers storage, sharing and reuse', 'Folder and file naming follows one structure (DIME handbook)', 'Code is under version control, with one master script', 'Retention period and how data is destroyed or archived', 'What will be shared publicly, and in what anonymised form']
+const ACCESS = [['owner', 'Data owner (agency and unit)'], ['approver', 'Who approves access'], ['use', 'What use is permitted'], ['confidential', 'Confidentiality conditions'], ['review', 'Does the agency review results before publication?'], ['transfer', 'Can the data leave Ethiopia? (Proclamation 1321/2024)'], ['contact', 'Named contact person']] as const
+const COSTS = [['enum', 'Enumerators', 'people'], ['days', 'Field days', 'days'], ['rate', 'Daily rate per enumerator', 'Br'], ['sup', 'Supervisors', 'people'], ['suprate', 'Daily rate per supervisor', 'Br'], ['transport', 'Transport per field day', 'Br'], ['airtime', 'Airtime and data per person per day', 'Br'], ['translate', 'Translation and back translation', 'Br'], ['ethics', 'Ethics review fees', 'Br'], ['pub', 'Publication charges after waivers', 'Br'], ['contingency', 'Contingency', '%']] as const
+function PlanTab({ plan, set }: { plan: Record<string, string>; set: (k: string, v: string) => void }) {
+  const n = (k: string) => Math.max(0, Number(plan['c_' + k]) || 0)
+  const people = n('enum') + n('sup')
+  const lines: [string, number][] = [['Enumerators', n('enum') * n('days') * n('rate')], ['Supervisors', n('sup') * n('days') * n('suprate')], ['Transport', n('days') * n('transport')], ['Airtime and data', people * n('days') * n('airtime')], ['Translation', n('translate')], ['Ethics review', n('ethics')], ['Publication', n('pub')]]
+  const sub = lines.reduce((a, [, v]) => a + v, 0); const cont = Math.round(sub * Math.min(n('contingency'), 100) / 100)
+  const dmpDone = DMP.filter((_, i) => plan['dmp_' + i] === '1').length; const accDone = ACCESS.filter(([k]) => (plan['acc_' + k] || '').trim()).length
+  const br = (v: number) => 'Br ' + v.toLocaleString()
+  return <div className="deskplan">
+    <div className="deskintro"><p>The parts of a project that sink fieldwork when they are left late: a data management plan, an access agreement for government data, and a budget that counts every cost. Saved on this device.</p></div>
+    <section className="desksec planbox"><h3><ShieldAlert size={17} />Data management plan <span className="deskprog"><b>{dmpDone}</b> of {DMP.length}</span></h3>
+      <ul className="checks">{DMP.map((d, i) => <li key={i}><label><input type="checkbox" checked={plan['dmp_' + i] === '1'} onChange={e => set('dmp_' + i, e.target.checked ? '1' : '')} />{d}</label></li>)}</ul></section>
+    <section className="desksec planbox"><h3><FileSearch size={17} />Access agreement for administrative data <span className="deskprog"><b>{accDone}</b> of {ACCESS.length}</span></h3>
+      <p className="muted">There is no single national process covering every agency, so settle these with the data owner in writing before analysis.</p>
+      <div className="evfields">{ACCESS.map(([k, l]) => <label key={k} className="wide">{l}<input value={plan['acc_' + k] || ''} onChange={e => set('acc_' + k, e.target.value)} /></label>)}</div></section>
+    <section className="desksec planbox"><h3><Database size={17} />Fieldwork budget</h3>
+      <p className="muted">Enter your own figures. EEA One does not supply rates; check them against the funder's eligible cost rules.</p>
+      <div className="costgrid">{COSTS.map(([k, l, u]) => <label key={k}>{l}<span><input inputMode="numeric" aria-label={l} value={plan['c_' + k] || ''} placeholder="0" onChange={e => set('c_' + k, e.target.value.replace(/[^\d.]/g, ''))} /><em>{u}</em></span></label>)}</div>
+      <table className="budget"><tbody>{lines.map(([l, v]) => <tr key={l}><td>{l}</td><td>{br(v)}</td></tr>)}<tr><td>Contingency ({Math.min(n('contingency'), 100)}%)</td><td>{br(cont)}</td></tr><tr className="total"><td>Total</td><td>{br(sub + cont)}</td></tr></tbody></table>
+    </section>
   </div>
 }

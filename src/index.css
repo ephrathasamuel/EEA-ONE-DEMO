@@ -4729,3 +4729,30 @@ table.compare td small{display:block;color:var(--secondary);margin-top:3px}
 }
 .deskpage .chip{display:inline-flex;flex-direction:row;align-items:center;gap:5px;white-space:nowrap}
 .deskpage .chip svg{margin:0;flex:none}
+.desktopics{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.savebtn{display:inline-flex;align-items:center;gap:4px;background:none;border:0;cursor:pointer;padding:0}
+.savebtn:disabled{opacity:.7;cursor:default}
+.otherix{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.otherix ol{margin:4px 0 0;padding-left:18px;display:grid;gap:6px;font-size:13px}
+.otherix li small{display:block;color:var(--secondary)}
+.otherix li a:hover{color:var(--sky-text)}
+.copies{margin:0;padding-left:18px;font-size:13px;display:grid;gap:4px}
+.copies small{margin-left:8px;color:var(--secondary)}
+.vernote{margin:0;padding:8px 12px;border-radius:10px;background:var(--surface-strong);font-size:13px}
+.vernote.found{background:rgba(229,165,71,.1);border:1px solid rgba(229,165,71,.35)}
+.vernote a{color:var(--sky-text);text-decoration:underline}
+.freshlist{margin:4px 0 0;padding-left:18px;font-size:12.5px;color:var(--secondary)}
+.savedsec{margin-top:0;margin-bottom:22px}
+.planbox{padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.checks label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:14px}
+.checks input{margin-top:3px;width:16px;height:16px;flex:none}
+.costgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-bottom:14px}
+.costgrid label{display:grid;gap:4px;font-size:12.5px;color:var(--secondary)}
+.costgrid span{display:flex;align-items:center;gap:6px}
+.costgrid input{flex:1;min-width:0;background:var(--surface-strong);color:var(--text);border:1px solid var(--border-bright);border-radius:9px;padding:7px 10px}
+.costgrid em{font-style:normal;color:var(--tertiary);font-size:12px;min-width:44px}
+table.budget{width:100%;max-width:460px;border-collapse:collapse;font-size:14px}
+table.budget td{padding:7px 4px;border-bottom:1px solid var(--border)}
+table.budget td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+table.budget tr.total td{font-weight:700;border-bottom:0;font-size:15.5px}

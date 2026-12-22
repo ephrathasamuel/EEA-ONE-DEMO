@@ -5,13 +5,15 @@ import { concepts } from '../research/engine'
 import { isAmharic as isAmharicText } from '../research/corpus'
 
 export type Sort = 'relevant' | 'cited' | 'recent'
-export type Filters = { sort: Sort; aboutEthiopia: boolean; ethiopianAuthors: boolean; openOnly: boolean; from: string }
-export const DEFAULT_FILTERS: Filters = { sort: 'relevant', aboutEthiopia: true, ethiopianAuthors: false, openOnly: false, from: '' }
+export type Facet = { id: string; name: string }
+export type Filters = { sort: Sort; aboutEthiopia: boolean; ethiopianAuthors: boolean; openOnly: boolean; from: string; inst?: Facet | null; topic?: Facet | null }
+export const DEFAULT_FILTERS: Filters = { sort: 'relevant', aboutEthiopia: true, ethiopianAuthors: false, openOnly: false, from: '', inst: null, topic: null }
+export type Copy = { url: string; source: string; version: string }
 
 export type Paper = {
   id: string; title: string; year: number | null; cites: number; type: string; status: Status
   venue: string; inDoaj: boolean; retracted: boolean; oaUrl: string; link: string; doi: string
-  authors: string[]; moreAuthors: number; ethiopian: boolean; topic: string; refs: number; abstract: string
+  authors: string[]; moreAuthors: number; ethiopian: boolean; topic: string; topicId: string; refs: number; abstract: string; copies: Copy[]
 }
 export type Status = 'journal' | 'working' | 'thesis' | 'report' | 'book' | 'review' | 'unknown'
 export const STATUS_LABEL: Record<Status, string> = { journal: 'Journal article', working: 'Working paper or preprint', thesis: 'Thesis', report: 'Report', book: 'Book or chapter', review: 'Review article', unknown: 'Status unknown' }
@@ -19,7 +21,7 @@ export const STATUS_LABEL: Record<Status, string> = { journal: 'Journal article'
 export type Page = { papers: Paper[]; total: number; url: string; at: string }
 
 const API = 'https://api.openalex.org/works'
-const FIELDS = 'id,doi,display_name,publication_year,cited_by_count,type,primary_location,open_access,authorships,abstract_inverted_index,referenced_works_count,is_retracted,primary_topic'
+const FIELDS = 'id,doi,display_name,publication_year,cited_by_count,type,primary_location,open_access,authorships,abstract_inverted_index,referenced_works_count,is_retracted,primary_topic,locations'
 const STOP = new Set('a an the of and or to in on for by with is are was were be been it its this that these those what which who how why when where does do did has have had from at as than more most about into over after before since will would can could should may might must not no our their there they we you your i me my us very much many any some such also only just so if but please tell show explain find give me papers paper research study studies evidence literature on effect effects impact impacts matter matters affect affects affected role really work happen happened cause causes lead leads help helps change changes use using used way ways between during under within among versus vs'.split(' '))
 
 /** Turn a question (English or Amharic) into the keywords actually sent, so the user sees exactly what was searched. */
@@ -36,11 +38,13 @@ export function keywords(q: string): { terms: string; translated: boolean } {
 
 /** relaxed: no work matched every term, so match any term (still about Ethiopia when asked), best matches first. */
 export function buildUrl(terms: string, f: Filters, page = 1, relaxed = false): string {
-  let t = terms.replace(/[,:|()]/g, ' ').replace(/\b(AND|OR|NOT)\b/g, ' ').replace(/\s+/g, ' ').trim()
+  let t = terms.replace(/[,:|()"'“”]/g, ' ').replace(/\b(AND|OR|NOT)\b/g, ' ').replace(/\s+/g, ' ').trim()
   const eth = f.aboutEthiopia && !/ethiopi/i.test(t)
   if (relaxed) t = `(${t.split(' ').join(' OR ')})${eth ? ' AND Ethiopia' : ''}`
   else if (eth) t += ' Ethiopia'
-  const filters = [`title_and_abstract.search:${t}`]
+  const filters = t ? [`title_and_abstract.search:${t}`] : []
+  if (f.inst) filters.push(`institutions.id:${f.inst.id}`)
+  if (f.topic) filters.push(`primary_topic.id:${f.topic.id}`)
   if (f.ethiopianAuthors) filters.push('institutions.country_code:et')
   if (f.openOnly) filters.push('is_oa:true')
   if (/^\d{4}$/.test(f.from)) filters.push(`from_publication_date:${f.from}-01-01`)
@@ -59,7 +63,8 @@ type Raw = {
   open_access: { is_oa: boolean; oa_url: string | null } | null
   authorships: { author: { display_name: string }; institutions: { country_code: string | null }[] }[]
   abstract_inverted_index: Record<string, number[]> | null; referenced_works_count: number; is_retracted: boolean
-  primary_topic: { display_name: string } | null
+  primary_topic: { id: string; display_name: string } | null
+  locations?: { is_oa: boolean; pdf_url: string | null; landing_page_url: string | null; version: string | null; source: { display_name: string } | null }[]
 }
 
 export function abstractOf(inv: Record<string, number[]> | null): string {
@@ -89,20 +94,61 @@ export function toPaper(w: Raw): Paper {
     link: w.doi || w.primary_location?.landing_page_url || w.id, doi,
     authors: (w.authorships || []).slice(0, 3).map(a => a.author.display_name), moreAuthors: Math.max(0, (w.authorships || []).length - 3),
     ethiopian: (w.authorships || []).some(a => a.institutions.some(i => i.country_code === 'ET')),
-    topic: w.primary_topic?.display_name || '', refs: w.referenced_works_count || 0, abstract: abstractOf(w.abstract_inverted_index),
+    topic: w.primary_topic?.display_name || '', topicId: (w.primary_topic?.id || '').split('/').pop() || '',
+    copies: (w.locations || []).filter(l => l.is_oa && (l.pdf_url || l.landing_page_url)).map(l => ({ url: (l.pdf_url || l.landing_page_url)!, source: l.source?.display_name || new URL((l.pdf_url || l.landing_page_url)!).hostname, version: l.version === 'publishedVersion' ? 'Published version' : l.version === 'acceptedVersion' ? 'Accepted manuscript' : l.version === 'submittedVersion' ? 'Preprint' : 'Version not stated' })).filter((c, i, a) => a.findIndex(x => x.url === c.url) === i).slice(0, 6),
+    refs: w.referenced_works_count || 0, abstract: abstractOf(w.abstract_inverted_index),
   }
 }
 
 const cache = new Map<string, Page>()
-export async function fetchPage(url: string, signal?: AbortSignal): Promise<Page> {
-  const hit = cache.get(url); if (hit) return hit
+export async function fetchPage(url: string, signal?: AbortSignal, fresh = false): Promise<Page> {
+  if (signal?.aborted) throw new Error('aborted')
+  const hit = fresh ? undefined : cache.get(url); if (hit) return hit
   const ctl = new AbortController(); const stop = window.setTimeout(() => ctl.abort(), 15000)
   signal?.addEventListener('abort', () => ctl.abort())
   try {
     const res = await fetch(url, { signal: ctl.signal })
     if (!res.ok) throw new Error(res.status === 429 ? 'busy' : `http ${res.status}`)
     const d = await res.json() as { meta: { count: number }; results: Raw[] }
+    if (!d || !d.meta || !Array.isArray(d.results)) throw new Error('malformed')
     const page = { papers: d.results.map(toPaper), total: d.meta.count, url, at: new Date().toISOString() }
     cache.set(url, page); return page
   } finally { window.clearTimeout(stop) }
+}
+
+// Ethiopian institutions with the most indexed works (resolved live, so ids are never hard coded).
+export const INSTITUTIONS_URL = 'https://api.openalex.org/institutions?filter=country_code:et&sort=works_count:desc&per_page=25&select=id,display_name,works_count'
+export async function fetchInstitutions(): Promise<(Facet & { works: number })[]> {
+  const r = await fetch(INSTITUTIONS_URL); if (!r.ok) throw new Error('http')
+  const d = await r.json() as { results: { id: string; display_name: string; works_count: number }[] }
+  return d.results.map(x => ({ id: x.id.split('/').pop()!, name: x.display_name, works: x.works_count }))
+}
+
+// ---------- other live indexes (all send CORS *; checked 22 Dec 2026) ----------
+export type Hit = { title: string; url: string; year: string; venue: string }
+export type IndexResult = { name: string; what: string; total: number; hits: Hit[]; url: string }
+const tj = async (url: string, signal?: AbortSignal) => { const r = await fetch(url, { signal }); if (!r.ok) throw new Error('http'); return r.json() }
+export async function otherIndexes(terms: string, signal?: AbortSignal): Promise<(IndexResult | null)[]> {
+  const q = encodeURIComponent(terms)
+  const jobs: Promise<IndexResult>[] = [
+    tj(`https://api.crossref.org/works?query.bibliographic=${q}&rows=3&select=DOI,title,issued,container-title`, signal).then((d: { message: { 'total-results': number; items: { DOI: string; title?: string[]; issued?: { 'date-parts'?: number[][] }; 'container-title'?: string[] }[] } }) => ({ name: 'Crossref', what: 'DOI records from publishers', total: d.message['total-results'], url: `https://search.crossref.org/?q=${q}`, hits: d.message.items.map(i => ({ title: i.title?.[0] || 'Untitled', url: `https://doi.org/${i.DOI}`, year: String(i.issued?.['date-parts']?.[0]?.[0] ?? ''), venue: i['container-title']?.[0] || '' })) })),
+    tj(`https://doaj.org/api/search/articles/${q}?pageSize=3`, signal).then((d: { total: number; results: { bibjson: { title: string; year?: string; journal?: { title?: string }; link?: { url: string }[] } }[] }) => ({ name: 'DOAJ', what: 'Vetted open access journals', total: d.total, url: `https://doaj.org/search/articles?source=%7B%22query%22%3A%7B%22query_string%22%3A%7B%22query%22%3A%22${q}%22%7D%7D%7D`, hits: d.results.map(r => ({ title: r.bibjson.title, url: r.bibjson.link?.[0]?.url || 'https://doaj.org', year: r.bibjson.year || '', venue: r.bibjson.journal?.title || '' })) })),
+    tj(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${q}&format=json&pageSize=3`, signal).then((d: { hitCount: number; resultList: { result: { id: string; source: string; title: string; pubYear?: string; journalTitle?: string }[] } }) => ({ name: 'Europe PMC', what: 'Health, nutrition and agriculture', total: d.hitCount, url: `https://europepmc.org/search?query=${q}`, hits: d.resultList.result.map(r => ({ title: r.title, url: `https://europepmc.org/article/${r.source}/${r.id}`, year: r.pubYear || '', venue: r.journalTitle || '' })) })),
+  ]
+  const out = await Promise.allSettled(jobs)
+  return out.map(o => o.status === 'fulfilled' ? o.value : null)
+}
+
+// ---------- later published version (Crossref) ----------
+export const normTitle = (t: string) => t.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim()
+export function sameTitle(a: string, b: string) {
+  const A = normTitle(a).split(' '), B = new Set(normTitle(b).split(' '))
+  const hit = A.filter(w => B.has(w)).length
+  return hit / Math.max(A.length, B.size) >= 0.85
+}
+export type Version = { found: false } | { found: true; journal: string; year: string; url: string }
+export async function publishedVersion(p: Paper, signal?: AbortSignal): Promise<Version> {
+  const d = await tj(`https://api.crossref.org/works?query.bibliographic=${encodeURIComponent(p.title)}&filter=type:journal-article&rows=5&select=DOI,title,issued,container-title`, signal) as { message: { items: { DOI: string; title?: string[]; issued?: { 'date-parts'?: number[][] }; 'container-title'?: string[] }[] } }
+  const m = d.message.items.find(i => i.title?.[0] && sameTitle(p.title, i.title[0]) && i.DOI.toLowerCase() !== p.doi.toLowerCase() && i['container-title']?.[0])
+  return m ? { found: true, journal: m['container-title']![0], year: String(m.issued?.['date-parts']?.[0]?.[0] ?? ''), url: `https://doi.org/${m.DOI}` } : { found: false }
 }
