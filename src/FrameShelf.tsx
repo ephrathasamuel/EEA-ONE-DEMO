@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 
 export type Frame = { src: string; alt: string; caption: string; kind?: 'photo' | 'cover' }
 
@@ -67,7 +67,7 @@ export function FrameShelf({ frames, hold = 3600, variant = 'wall', label = 'Fro
     }, 160)
   }
   const f = frames[i]
-  return <div className={'fshelf ' + variant} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)} aria-roledescription="carousel" aria-label={label}>
+  return <div className={'fshelf ' + variant} aria-roledescription="carousel" aria-label={label}>
     <div className="fstage" aria-live="polite"
       onPointerDown={e => { swipe.current = e.clientX }}
       onPointerUp={e => { if (swipe.current === null) return; const dx = e.clientX - swipe.current; swipe.current = null; if (Math.abs(dx) > 40) { hand(); go(dx < 0 ? 1 : -1) } }}
@@ -93,7 +93,6 @@ export function FrameShelf({ frames, hold = 3600, variant = 'wall', label = 'Fro
       <button type="button" aria-label="Previous" onClick={() => { hand(); go(-1) }}><ChevronLeft size={18} /></button>
       <span className="fdots" aria-hidden="true">{frames.map((_, k) => <i key={k} className={k === i ? 'on' : ''} />)}</span>
       <span className="fcount">{i + 1} / {n}</span>
-      <button type="button" aria-label={paused ? 'Play' : 'Pause'} onClick={() => setPaused(p => !p)}>{paused ? <Play size={16} /> : <Pause size={16} />}</button>
       <button type="button" aria-label="Next" onClick={() => { hand(); go(1) }}><ChevronRight size={18} /></button>
     </div>
   </div>

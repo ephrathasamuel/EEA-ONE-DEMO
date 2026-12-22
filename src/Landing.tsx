@@ -59,11 +59,8 @@ export function Landing() {
         <div className="lherovisual">
           <FrameShelf variant="hero" label="Reports and moments from EEA" hold={3400} frames={[
             { src: coverOutlook, alt: 'Ethiopia’s Macroeconomic Performance and Outlook report cover', caption: 'Reports on the Ethiopian economy', kind: 'cover' },
-            { src: photoPartnership, alt: 'EEA and Debre Markos University partnership signing', caption: 'Partnership with Debre Markos University' },
             { src: coverQmu, alt: 'Quarterly Macroeconomic Update cover', caption: 'Quarterly Macroeconomic Update', kind: 'cover' },
-            { src: photoSigning, alt: 'Officials at an EEA partnership signing', caption: 'Research partnership signing' },
             { src: photoForum, alt: 'Evidence use for Policy Making forum poster', caption: 'Evidence use for Policy Making forum', kind: 'cover' },
-            { src: photoTraining, alt: 'An EEA training session', caption: 'Training and capacity building' },
           ]} />
           <div className="lfloat card1">
             <span className="eyebrow">Needs you now</span>
@@ -106,14 +103,11 @@ export function Landing() {
 
       <section className="lassoc" id="association">
         <div className="lhead"><span className="eyebrow">From the association</span><h2>Built for the people who do the work.</h2></div>
-        <FrameShelf frames={[
-          { src: photoPartnership, alt: 'EEA and Debre Markos University partnership signing', caption: 'Partnership with Debre Markos University' },
-          { src: coverQmu, alt: 'Quarterly Macroeconomic Update cover', caption: 'Quarterly Macroeconomic Update', kind: 'cover' },
-          { src: photoSigning, alt: 'Officials at an EEA partnership signing', caption: 'Research partnership signing' },
-          { src: coverOutlook, alt: 'EEA report cover', caption: 'Reports on the Ethiopian economy', kind: 'cover' },
-          { src: photoForum, alt: 'Evidence use for Policy Making forum poster', caption: 'Evidence use for Policy Making forum', kind: 'cover' },
-          { src: photoTraining, alt: 'An EEA training session', caption: 'Training and capacity building' },
-        ]} />
+        <div className="peoplestrip" tabIndex={0} aria-label="Photos of EEA people at work, scroll sideways">
+          {[{ src: photoPartnership, alt: 'EEA and Debre Markos University partnership signing', caption: 'Partnership with Debre Markos University' },
+            { src: photoSigning, alt: 'Officials at an EEA partnership signing', caption: 'Research partnership signing' },
+            { src: photoTraining, alt: 'An EEA training session', caption: 'Training and capacity building' }].map((f, k) => <figure key={f.caption} style={{ animationDelay: `${k * 120}ms` }}><img src={f.src} alt={f.alt} loading="lazy" /><figcaption>{f.caption}</figcaption></figure>)}
+        </div>
         <p className="lcredit">Photos: Ethiopian Economics Association, eea-et.org</p>
       </section>
 

@@ -4756,3 +4756,22 @@ table.budget{width:100%;max-width:460px;border-collapse:collapse;font-size:14px}
 table.budget td{padding:7px 4px;border-bottom:1px solid var(--border)}
 table.budget td:last-child{text-align:right;font-variant-numeric:tabular-nums}
 table.budget tr.total td{font-weight:700;border-bottom:0;font-size:15.5px}
+.quotednote{display:flex;gap:8px;align-items:flex-start;margin:0;padding:9px 12px;border-radius:10px;background:var(--surface-strong);font-size:13px;color:var(--secondary)}
+.quotednote svg{flex:none;margin-top:2px;color:var(--sky-text)}
+.relatedans{display:grid;gap:6px;justify-items:start;padding:10px 12px;border:1px dashed var(--border-bright);border-radius:12px}
+.relatedans small{color:var(--secondary)}
+
+/* landing: quieter gold so the framed document shines, slide down between frames */
+.fshelf .fc{opacity:.35}
+.fshelf .ornate{--fw:12px;filter:saturate(.75)}
+.fshelf.hero .ornate{--fw:10px}
+.fshelf .fmat img{filter:none}
+.fshelf .fspot .fmat img{animation:fslidedown .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes fslidedown{from{transform:translateY(-18px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.fshelf .fspot .fmat img{animation:none}}
+/* landing: people strip, no frames */
+.peoplestrip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 14px;scrollbar-width:thin}
+.peoplestrip figure{flex:0 0 min(78vw,340px);margin:0;scroll-snap-align:start;animation:peoplepop .6s cubic-bezier(.2,.8,.2,1) both}
+.peoplestrip img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;display:block}
+.peoplestrip figcaption{margin-top:8px;font-size:13.5px;color:var(--secondary)}
+@keyframes peoplepop{from{transform:scale(.92) translateY(10px);opacity:0}to{transform:none;opacity:1}}
