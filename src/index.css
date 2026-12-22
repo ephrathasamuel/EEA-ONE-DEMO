@@ -4844,3 +4844,20 @@ table.budget tr.total td{font-weight:700;border-bottom:0;font-size:15.5px}
 .evfields{gap:12px}
 .planbox{padding:22px}
 @media (max-width:760px){.paper,.libitem,.dataset,.flowsteps li,.evrow{padding:15px 16px}.desksec{margin-top:28px}}
+
+.deskcached{flex-basis:100%;padding:8px 12px;border-radius:10px;background:rgba(62,207,142,.1);border:1px solid rgba(62,207,142,.3);color:var(--text)}
+.limitnote{border-color:rgba(229,165,71,.45)!important;background:rgba(229,165,71,.08)!important;text-align:left;align-items:flex-start}
+.limitnote p{margin:4px 0 0}
+/* real report covers: show the whole page, never crop the title */
+.pcover.img{aspect-ratio:auto;height:auto;display:block}
+.pcover.img img{height:auto;object-fit:contain}
+/* assistant: answers get the room; the page grows down and the typing bar stays in reach */
+@media(min-width:761px){
+  .assistantpage{height:auto!important;min-height:0!important;display:block!important}
+  .assistantchat{min-height:max(480px,64vh)!important;overflow:visible!important;padding-right:0}
+  .assistantpage .askinput{position:sticky;bottom:16px;z-index:4;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+}
+.researchai .answer{max-width:none}
+.researchai .aiflow{gap:14px}
+@media(min-width:761px){.assistantpage .askinput{background:var(--bg-deep);backdrop-filter:blur(14px)}}
+html[data-theme=light] .assistantpage .askinput{background:#fff}
