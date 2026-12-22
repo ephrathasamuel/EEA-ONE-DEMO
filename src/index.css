@@ -5478,3 +5478,12 @@ html[data-theme=light] .rpanel{background:rgba(255,255,255,.72)}
 .loginlisthead{display:flex;flex-direction:column;gap:2px;padding:2px 2px 0}.loginlisthead b{font-size:14px}.loginlisthead small{color:var(--secondary);font-size:12px}
 .loginlist>div>p{color:var(--amber)}
 .loginlist{max-height:420px}
+.loginstand{display:block;margin-top:3px;font-style:normal;font-size:11px;color:var(--amber)}
+/* reason dialog (reject, send back): title, note, box and button in one column with clear gaps */
+.reasonmodal{display:flex;flex-direction:column;gap:14px}
+.reasonmodal .modalhead{margin-bottom:0}
+.reasonmodal>p{margin:0;color:var(--secondary);font-size:14px;line-height:1.55}
+.reasonmodal textarea{display:block;width:100%;min-height:120px;margin-top:4px;padding:12px 14px;border:1px solid var(--border-bright);border-radius:14px;background:rgba(var(--shade),.12);color:var(--text);font:inherit;font-size:15px;line-height:1.5;resize:vertical;box-sizing:border-box}
+.reasonmodal textarea:focus{outline:0;border-color:var(--sky);box-shadow:0 0 0 3px rgba(54,184,234,.18)}
+html[data-theme=light] .reasonmodal textarea{background:#fff}
+.reasonmodal .button.full{width:100%;min-height:46px;margin-top:4px}
