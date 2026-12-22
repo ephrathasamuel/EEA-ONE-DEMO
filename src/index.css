@@ -4943,3 +4943,14 @@ html[data-theme=light] .loginerr{color:#a1262b}
 .lherocopy{padding-top:clamp(8px,3vw,44px)}
 @media(max-width:1000px){.lherocopy{padding-top:0}}
 .loginlogo img{width:auto;height:46px;padding:5px 10px;border-radius:12px;background:#fff;box-sizing:content-box}
+/* phone chat list: full text, status on the right with the date under it */
+@media(max-width:760px){
+  .chatrow{align-items:flex-start!important;gap:12px;padding:14px 12px}
+  .chatmain{flex:1 1 auto}
+  .chatmain b{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+  .chatmain small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.45}
+  .chatmeta{flex-direction:column-reverse;align-items:flex-end;gap:6px;max-width:42%;flex:0 1 auto}
+  .chatmeta .badge{white-space:normal;text-align:right;line-height:1.3}
+  .chatmeta small{white-space:nowrap}
+}
+@media(max-width:760px){.chatmeta .badge{border-radius:10px;padding:4px 9px}}
