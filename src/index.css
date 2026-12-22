@@ -4775,3 +4775,11 @@ table.budget tr.total td{font-weight:700;border-bottom:0;font-size:15.5px}
 .peoplestrip img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;display:block}
 .peoplestrip figcaption{margin-top:8px;font-size:13.5px;color:var(--secondary)}
 @keyframes peoplepop{from{transform:scale(.92) translateY(10px);opacity:0}to{transform:none;opacity:1}}
+/* people strip: show each whole photo, brighter captions */
+.peoplestrip{align-items:flex-start;gap:18px}
+.peoplestrip figure{flex:0 0 min(88vw,560px)}
+.peoplestrip img{aspect-ratio:auto;height:auto;object-fit:contain;max-height:none}
+.peoplestrip figcaption{margin-top:10px;font-size:16px;font-weight:700;color:var(--text);letter-spacing:.005em}
+.peoplestrip{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible;scroll-snap-type:none}
+.peoplestrip figure{flex:none;min-width:0}
+@media (max-width:760px){.peoplestrip{grid-template-columns:1fr;gap:22px}}
