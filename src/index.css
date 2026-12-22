@@ -5071,3 +5071,48 @@ html[data-theme=light] .ddlate{color:#b42318}
 .ctoolrail{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
 a.card.cpub{align-items:start}
 a.card.cpub .pcover{align-self:start;width:86px}
+/* ---------- hero signature pieces (draw once, then rest) ---------- */
+.sig{margin:26px 0 0;max-width:560px}
+.sig svg{width:100%;height:auto;display:block;overflow:visible}
+.sig figcaption{margin-top:8px;font-size:12.5px;color:var(--secondary);line-height:1.5}
+.sig figcaption span{margin-left:6px;font-size:11px;padding:2px 8px;border-radius:99px;border:1px solid rgba(201,162,74,.4);color:#d9b45c}
+html[data-theme=light] .sig figcaption span{color:#8a6720}
+@keyframes sigdraw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes sigfade{from{opacity:0}to{opacity:1}}
+@keyframes sigpop{0%{opacity:0;transform:scale(.4)}70%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:scale(1)}}
+/* ridge */
+.sigridge .rledger{fill:none;stroke:rgba(var(--ink),.35);stroke-width:1.2;stroke-dasharray:1;animation:sigdraw .6s cubic-bezier(.2,.7,.2,1) both}
+.sigridge .rtick{stroke:rgba(var(--ink),.3);stroke-width:1;animation:sigfade .3s ease both}
+.sigridge .rline{fill:none;stroke:#36b8ea;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:1;animation:sigdraw 1.3s cubic-bezier(.45,.05,.2,1) .55s both}
+.sigridge .recho{fill:none;stroke:#c9a24a;stroke-width:1;stroke-dasharray:1;opacity:.45;animation:sigdraw 1.4s cubic-bezier(.45,.05,.2,1) .8s both}
+.sigridge .recho.e2{opacity:.25;animation-delay:.95s}
+.sigridge .rfill{fill:url(#ridgefill);animation:sigfade .8s ease 1.6s both}
+.sigridge .rpt{animation:sigfade .4s ease both;cursor:default}
+.sigridge .rpt line{stroke:rgba(var(--ink),.35);stroke-dasharray:2 3}
+.sigridge .rpt circle{fill:#0b1a2b;stroke:#f3dfa6;stroke-width:2}
+html[data-theme=light] .sigridge .rpt circle{fill:#fff;stroke:#b8913f}
+.sigridge .rpt .halo{fill:rgba(201,162,74,.15);stroke:none;opacity:0;transition:opacity .2s}
+.sigridge .rpt.on .halo{opacity:1}
+.sigridge .rpt .big{font:600 15px Poppins,sans-serif;fill:var(--text)}
+.sigridge .rpt .small{font-size:10.5px;fill:var(--secondary)}
+.sigridge .rpt.on .big{fill:#d9b45c}
+/* roots */
+.sigroots .rpaper{animation:sigfade .5s ease both}
+.sigroots .rpaper rect{fill:rgba(var(--panel),.9);stroke:#c9a24a;stroke-width:1.4}
+.sigroots .rpaper path{stroke:rgba(var(--ink),.35);stroke-width:2;stroke-linecap:round}
+.sigroots .rpaper text{font:700 9px Poppins,sans-serif;fill:#d9b45c;letter-spacing:.08em}
+.sigroots .rmain{fill:none;stroke:#36b8ea;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:1;opacity:.85;animation:sigdraw 1s cubic-bezier(.45,.05,.2,1) both}
+.sigroots .rkid{fill:none;stroke:#36b8ea;stroke-width:1;stroke-linecap:round;stroke-dasharray:1;opacity:.45;animation:sigdraw .6s ease-out both}
+.sigroots .rnode{fill:#0b1a2b;stroke:#f3dfa6;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:sigpop .45s cubic-bezier(.3,1.5,.5,1) both}
+html[data-theme=light] .sigroots .rnode{fill:#fff;stroke:#b8913f}
+.sigroots .rlabel{font:600 12px Poppins,sans-serif;fill:var(--text);animation:sigfade .4s ease both}
+.sigroots .rhit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke}
+.sigroots .root{transition:opacity .2s}
+.sigroots .root.dim{opacity:.35}
+.sigroots .root.on .rmain{stroke:#d9b45c;opacity:1;stroke-width:2.4}
+.sigroots .root.on .rlabel{fill:#d9b45c}
+@media(prefers-reduced-motion:reduce){.sig *{animation:none!important;stroke-dashoffset:0!important}}
+@media(max-width:760px){.sig{margin-top:18px}.sig figcaption{font-size:12px}}
+.sigroots .rlabel,.sigridge .rpt text{paint-order:stroke;stroke:var(--bg-deep,#0b1626);stroke-width:4px;stroke-linejoin:round}
+html[data-theme=light] .sigroots .rlabel,html[data-theme=light] .sigridge .rpt text{stroke:#f4f7fa}
+@media(max-width:760px){.sigroots .rlabel{font-size:18px}.sigridge .rpt .big{font-size:21px}.sigridge .rpt .small{font-size:14px}}

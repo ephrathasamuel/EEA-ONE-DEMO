@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { HighlandRidge, CitationRoots } from './Signature'
 import { ArrowRight, BookOpen, Menu, X, CalendarDays, Check, Languages, MessageCircle, ShieldCheck, Wallet } from 'lucide-react'
 import eeaLogo from './assets/eea-logo-clear.png'
 import coverOutlook from './assets/cover-outlook.jpg'
@@ -25,6 +26,7 @@ const features: [typeof Wallet, string, string][] = [
 const route = ['Submitted', 'Team leader', 'Finance', 'Paid']
 
 export function Landing() {
+  const sig = new URLSearchParams(useLocation().search).get('sig')
   const [menu, setMenu] = useState(false)
   useEffect(() => { if (!menu) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false) }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [menu])
   const jump = (id: string) => { setMenu(false); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
@@ -56,6 +58,7 @@ export function Landing() {
             <li><Check size={16} />Light and dark</li>
             <li><Check size={16} />Demo data only</li>
           </ul>
+          {sig === 'roots' ? <CitationRoots /> : <HighlandRidge />}
         </div>
         <div className="lherovisual">
           <div className="lshelftitle"><span>Accomplishments</span><small>Reports, recognitions and milestones of the association</small></div>
