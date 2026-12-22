@@ -4978,3 +4978,19 @@ html[data-theme=light] .loginerr{color:#a1262b}
 .loginreal summary{cursor:pointer;font-weight:600;color:var(--text)}
 .loginreal ul{margin:10px 0 2px;padding-left:18px;display:grid;gap:8px;line-height:1.5}
 .loginreal b{color:var(--text)}
+/* logos: round emblem file, full logo without a white box */
+.emblem,.railbrand .emblem,.brand .emblem{background:transparent!important;overflow:visible}
+.emblem img,.brand .emblem img,.railbrand .emblem img{position:static!important;width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain!important;top:auto!important;left:auto!important;margin:0!important;display:block}
+.lbrand img,.loginlogo img{background:none!important;padding:0!important;border-radius:0!important;height:44px!important;width:auto!important;aspect-ratio:auto}
+@media(max-width:760px){.lbrand img{height:36px!important}}
+.version img,.appfooterbrand img,.storymedia.motto img{background:none!important;padding:0!important;border-radius:0!important}
+/* hero: copy centred in the first screen, shelf titled */
+.lhero{align-items:start;padding-top:clamp(20px,3vw,40px)}
+.lherocopy{padding-top:0!important;min-height:min(calc(100svh - 140px),820px);display:flex;flex-direction:column;justify-content:center}
+@media(max-width:1000px){.lherocopy{min-height:0}}
+.lshelftitle{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 4px 12px}
+.lshelftitle span{font:600 13px/1 Poppins,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d9b45c}
+html[data-theme=light] .lshelftitle span{color:#9a7424}
+.lshelftitle small{font-size:12.5px;color:var(--secondary)}
+html:not([data-theme=light]) .lbrand img,html:not([data-theme=light]) .loginlogo img,html:not([data-theme=light]) .appfooterbrand img,html:not([data-theme=light]) .version img,html:not([data-theme=light]) .storymedia.motto img{filter:brightness(1.75) saturate(1.15)}
+.lshelftitle{flex-direction:column;align-items:flex-start;gap:6px}

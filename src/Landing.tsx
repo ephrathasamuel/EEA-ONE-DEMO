@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, BookOpen, Menu, X, CalendarDays, Check, Languages, MessageCircle, ShieldCheck, Wallet } from 'lucide-react'
-import eeaLogo from './assets/eea-logo.png'
+import eeaLogo from './assets/eea-logo-clear.png'
 import coverOutlook from './assets/cover-outlook.jpg'
 import coverQmu from './assets/cover-qmu.jpg'
 import photoPartnership from './assets/photo-partnership.jpg'
@@ -57,7 +57,8 @@ export function Landing() {
           </ul>
         </div>
         <div className="lherovisual">
-          <FrameShelf variant="hero" label="Reports and moments from EEA" hold={3400} frames={[
+          <div className="lshelftitle"><span>Accomplishments</span><small>Reports, recognitions and milestones of the association</small></div>
+          <FrameShelf variant="hero" label="Accomplishments of the association" hold={3400} frames={[
             { src: coverOutlook, alt: 'Ethiopia’s Macroeconomic Performance and Outlook report cover', caption: 'Reports on the Ethiopian economy', kind: 'cover' },
             { src: coverQmu, alt: 'Quarterly Macroeconomic Update cover', caption: 'Quarterly Macroeconomic Update', kind: 'cover' },
             { src: photoForum, alt: 'Evidence use for Policy Making forum poster', caption: 'Evidence use for Policy Making forum', kind: 'cover' },

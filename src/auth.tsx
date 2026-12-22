@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, KeyRound, Lock, LogOut, ShieldCheck, History, UserCheck, Timer, Building2 } from 'lucide-react'
 import { people, useDemo } from './state/store'
-import eeaLogo from './assets/eea-logo.png'
+import eeaLogo from './assets/eea-logo-clear.png'
 
 /* Demo accounts. Each person has their own username and password. Only a salted SHA 256
    fingerprint of each password is kept in the code; the demo list on the sign in page shows the

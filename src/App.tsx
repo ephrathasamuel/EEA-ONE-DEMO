@@ -13,7 +13,8 @@ import { useDemo, people, resetDemo, isOpenFor } from './state/store'
 import type { Request } from './state/store'
 import { APP_NAME, ORG } from './config'
 import { formatEthiopian } from './lib/ethiopianCalendar'
-import eeaLogo from './assets/eea-logo.png'
+import eeaLogo from './assets/eea-logo-clear.png'
+import eeaEmblem from './assets/eea-emblem.png'
 import coverOutlook from './assets/cover-outlook.jpg'
 import coverQmu from './assets/cover-qmu.jpg'
 import photoForum from './assets/photo-forum.jpg'
@@ -21,7 +22,7 @@ import photoForum from './assets/photo-forum.jpg'
 const navGroups=[['Work',[['/today','Today',Home],['/chats','Chats',MessageCircle],['/new','New request',Plus],['/search','Search',Search],['/ask','Research assistant',CircleHelp]]],['Research',[['/projects','Projects',ClipboardList],['/desk','Research desk',LibraryIcon],['/research','Publications',BookOpen],['/companion','Research Companion',Globe],['/insights','Insights',Activity]]],['Office',[['/finance','Finance',Wallet],['/events','Events',CalendarDays],['/letters','Letters',FileText],['/operations','Operations',Settings],['/members','Members',ShieldCheck]]],['Leadership',[['/overview','Overview',LayoutDashboard],['/me','Me',UserRound]]]] as const
 const RAIL_KEY='eea-one-rail-v2'
 function useRail(){const [collapsed,setCollapsed]=useState(()=>{const v=localStorage.getItem(RAIL_KEY);return v?v==='closed':true});const toggle=()=>setCollapsed(c=>{localStorage.setItem(RAIL_KEY,c?'open':'closed');return !c});return [collapsed,toggle] as const}
-function Emblem(){return <span className="emblem"><img src={eeaLogo} alt=""/></span>}
+function Emblem(){return <span className="emblem"><img src={eeaEmblem} alt=""/></span>}
 const money=(n?:number)=>n==null?'':`Br ${n.toLocaleString('en-US')}`
 function dueLabel(due:string,cal:string,lang:'en'|'am'){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(due);if(!m)return due;const d=new Date(+m[1],+m[2]-1,+m[3]);const t=new Date();t.setHours(0,0,0,0);const diff=Math.round((d.getTime()-t.getTime())/86400000);if(diff===0)return 'Today';if(diff===1)return 'Tomorrow';if(cal==='ethiopian')return formatEthiopian(d,lang).replace(/, \d{4}.*$/,'');return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}
 function greeting(){const h=new Date().getHours();return h<12?'Good morning':h<18?'Good afternoon':'Good evening'}
