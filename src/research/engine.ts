@@ -54,7 +54,7 @@ export const GLOSSARY: Concept[] = [
   { id: 'outlook', label: { en: 'outlook', am: 'ትንበያ' }, am: ['ትንበያ', 'የወደፊት', 'ወደፊት'], en: ['outlook', 'expect', 'forecast', 'risks'], def: '' },
 ]
 
-function concepts(q: string): Concept[] {
+export function concepts(q: string): Concept[] {
   const low = q.toLowerCase(); const st = new Set(tokens(q))
   return GLOSSARY.filter(c => c.am.some(a => q.includes(a)) || c.en.some(e => e.includes(' ') ? low.includes(e) : st.has(stem(e))))
 }

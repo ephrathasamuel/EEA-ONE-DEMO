@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { ArrowLeft, BarChart3, BookOpen, Check, ChevronRight, Copy, Database, Download, ExternalLink, FileText, Mic, Plus, Printer, Quote, ListChecks, Search, Send, Share2, Sparkles, Upload, X } from 'lucide-react'
+import { Globe, ArrowLeft, BarChart3, BookOpen, Check, ChevronRight, Copy, Database, Download, ExternalLink, FileText, Mic, Plus, Printer, Quote, ListChecks, Search, Send, Share2, Sparkles, Upload, X } from 'lucide-react'
 import { isOpenFor, useDemo } from './state/store'
 import { Badge, Card, PageHead, SectionTitle, Sheet, downloadCSV, toast } from './App'
 import { UiSelect } from './UiSelect'
@@ -348,6 +348,7 @@ export function ResearchAssistant() {
             <div className="aitools">
               {r.decision !== 'abstain' && <button type="button" className="button secondary small" onClick={() => setSheet({ kind: 'brief', r })}><FileText size={15} />{T('Write a brief', 'አጭር ማስታወሻ ጻፍ')}</button>}
               <button type="button" className="button ghost small" onClick={() => setSheet({ kind: 'audit', r })}><ListChecks size={15} />{T('How this answer was built', 'ይህ መልስ እንዴት እንደተዘጋጀ')}</button>
+              {r.reason !== 'forecast' && <Link className="button ghost small" to={`/desk?q=${encodeURIComponent(m.q)}`}><Globe size={15} />{T('Find outside research', 'የውጭ ጥናቶችን ፈልግ')}</Link>}
             </div></>}
           </div>
         </div>
