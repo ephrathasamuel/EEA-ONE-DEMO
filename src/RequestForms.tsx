@@ -126,7 +126,7 @@ export const schemas: Record<string, RequestSchema> = {
   },
   'Record a sale or venue hire': {
     title: 'Record a sale or venue hire', type: 'Income', intro: 'Money coming in from the hall, training or publication sales.',
-    route: ['iga', 'junior'], routeNote: 'The IGA manager confirms it, then the junior accountant records the receipt.',
+    route: ['iga', 'accountant'], routeNote: 'The IGA manager confirms it, then the project accountant records the receipt.',
     amountKey: 'amount',
     sections: [
       { title: 'Income', fields: [
