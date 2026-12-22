@@ -5296,7 +5296,7 @@ html:has(.scrim,.bellscrim,.palettescrim,.sheetoverlay,.storyoverlay,.lmenushade
 /* Ge'ez box: side by side on desktop with a wider box; titles may take several lines but never one word each.
    Phones print the number and title across the top and the picture below. */
 @media(min-width:1001px){
-  .lhero{grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(28px,3.5vw,56px)}
+  .lherovisual>.gzim{margin-right:calc(-1 * clamp(16px,3.2vw,48px))}
   .gzprint{grid-template-columns:auto minmax(200px,1fr) minmax(0,31%);gap:16px;padding:18px 18px 18px 20px;min-height:250px}
   .gzprint img{max-width:100%;max-height:200px}
   .gztext b{font-size:clamp(15px,3.4cqi,20px)}
