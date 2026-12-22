@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 /* Sections reveal once as they scroll into view. Content stays visible without JavaScript or with
    reduced motion: the hidden starting state only applies after html gets the reveal-ready class. */
-const REVEAL = '.lshelftitle,.lherovisual>.fshelf,.lherovisual>.lfloat,.lstats>*,.lfeature,.lhead,.lreel,.peoplestrip,.lcta>*,.sig,.lroute'
+const REVEAL = '.lshelftitle,.lherovisual>.fshelf,.lherovisual>.lfloat,.lstats>*,.lfeature,.lhead,.lreel,.peoplestrip>figure,.lcta>*,.sig,.lroute'
 function useScrollReveal() {
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
@@ -126,7 +126,7 @@ export function Landing() {
         <div className="peoplestrip" aria-label="Photos of EEA people at work">
           {[{ src: photoPartnership, alt: 'EEA and Debre Markos University partnership signing', caption: 'Partnership with Debre Markos University' },
             { src: photoSigning, alt: 'Officials at an EEA partnership signing', caption: 'Research partnership signing', pos: 'center 18%' },
-            { src: photoTraining, alt: 'An EEA training session', caption: 'Training and capacity building' }].map((f, k) => <figure key={f.caption} style={{ animationDelay: `${k * 120}ms` }}><img src={f.src} alt={f.alt} loading="lazy" style={{ objectPosition: (f as { pos?: string }).pos || 'center' }} /><figcaption>{f.caption}</figcaption></figure>)}
+            { src: photoTraining, alt: 'An EEA training session', caption: 'Training and capacity building' }].map((f, k) => <figure key={f.caption} style={{ animationDelay: `${k * 120}ms` }}><img src={f.src} alt={f.alt} decoding="async" style={{ objectPosition: (f as { pos?: string }).pos || 'center' }} /><figcaption>{f.caption}</figcaption></figure>)}
         </div>
         <p className="lcredit">Photos: Ethiopian Economics Association, eea-et.org</p>
       </section>
