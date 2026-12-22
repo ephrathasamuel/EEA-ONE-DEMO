@@ -7,8 +7,10 @@ import eeaLogo from './assets/eea-logo.png'
 /* Demo accounts. Each person has their own username and password. Only a salted SHA 256
    fingerprint of each password is kept in the code; the demo list on the sign in page shows the
    passwords on purpose so reviewers can try every role. */
-const HASH: Record<string, string> = {"pres":"b875afec7cb85bd559009169286d8d30","vp":"5535d0fa52036c314bdc805b35601553","treas":"7a49964e5a25b0ff7d75966d54f1afd7","ec":"fc125ee894560dd3edf343a1fa2fe47e","editor":"110baff1a3be26045cc8f8fdf71bb651","ed":"8a0efd63a904a5c010c3752488124f0a","ea":"83899f29be94c0c5c3655cc7737bd5b4","research":"9acaca28491240cf22eff2cf12d5fe5a","coord":"9a9e99a40908a1187e66cc2c9b4dee7b","trade":"129bf4b5d8f8542c637f636bcc4ad322","macro":"6fdffd4b662aafbe45cbb9516bf2b44f","gender":"1d34ce4462257988c04a2806b3742b60","welfare":"51f15b5520fc950f0176547b6f056d51","conf":"d7f8b28b64bf40c5974e34167d4a9ff3","partner":"de54827b5210f801b2370bec55ff547e","pub":"1c7463d54ff179d2744b741d87ee4d41","fah":"5b3a8b76560afc5e1889ae0697ef98d3","finance":"2123601a9471e27c45079af51e9e1319","accountant":"86f52b633ff3338012c7e375e6b5f51c","junior":"80decf64f28281d7709364fa33c64c58","cashier":"84527c73c2e69726b10257df57e9bd8d","iga":"6738b064e7bea1b997814f8e687445b6","it":"c884e29cdf67b18c9dd9dde509221ec5","store":"31294844cdc9cfc4975425c822202007","driver":"7fa14560c1d74f297c29ac394ef20275","researcher":"d6350a5c8f5d5ba44b24779f86ef88be","researcher2":"7055c2efa5e9d1feffda6b25904efa8d","researcher3":"0fd22f195fced2ca09559a7a3dea8ff4"}
-export const demoPassword = (id: string) => id[0].toUpperCase() + id.slice(1) + '@2027'
+const ACCOUNTS: Record<string, { user: string; pw: string; hash: string }> = {"pres":{"user":"mekdes.t","pw":"Abay#4265","hash":"1441c4451e58c0aa7045bed1fd54ec15"},"vp":{"user":"dawit.b","pw":"Tana#2185","hash":"7af655bfc9e3d6b9d2e39ec06e078673"},"treas":{"user":"selamawit.g","pw":"Lalibela#9631","hash":"7797ace405c2540b8d1e8b20410b6d67"},"ec":{"user":"yonas.a","pw":"Axum#4238","hash":"28873641a85c7a42feadb7fe93ecfda1"},"editor":{"user":"aster.h","pw":"Gondar#1314","hash":"6a954abf0e3d95bee9a7cc04522f822d"},"ed":{"user":"abebe.w","pw":"Harar#9402","hash":"ff7ef27e13b47259844760e91943d096"},"ea":{"user":"rahel.k","pw":"Simien#7400","hash":"f050ff5151fef2b91472ef268f946a01"},"research":{"user":"mulugeta.a","pw":"Danakil#7702","hash":"2ca2ea6731809e4f672e90ecb0c20708"},"coord":{"user":"hana.t","pw":"Awash#1870","hash":"6c3b491883b7a8278705fbbf35105a2a"},"trade":{"user":"tewodros.f","pw":"Bale#9610","hash":"9073f1d7129f59aaf9ca4d49bbdc0413"},"macro":{"user":"biruk.d","pw":"Omo#3844","hash":"133d6467b672fb8503d3d413ad576ff1"},"gender":{"user":"mimi.k","pw":"Sof#3208","hash":"26f12e308090119ba9f1fcaa09daffd5"},"welfare":{"user":"kalkidan.g","pw":"Omar#1734","hash":"a5b434f5198d7b0028783371bc6bbd31"},"conf":{"user":"samuel.b","pw":"Entoto#6112","hash":"dffc895fd866fcd3a3edb62b13146e0d"},"partner":{"user":"liya.m","pw":"Wenchi#3456","hash":"41f8003ac9c6f0e3f677fffdb2375f3f"},"pub":{"user":"eyerusalem.m","pw":"Langano#3426","hash":"1a30997e9c44d77e420ab635c4ef29f3"},"fah":{"user":"tigist.a","pw":"Ziway#5479","hash":"2bb63fdd7b180ebf15bc7dc20a3d2277"},"finance":{"user":"dawit.h","pw":"Gheralta#2047","hash":"c59287c6941dbd68014db2b42fbf088a"},"accountant":{"user":"abel.g","pw":"Debre#1153","hash":"df48e2d4a1b7d613e84e2ee151b54d9a"},"junior":{"user":"ruth.d","pw":"Sodere#6587","hash":"f75a41061e6011593f8c4ee9fd85fd53"},"cashier":{"user":"solomon.t","pw":"Yeha#2061","hash":"7b0ef3b3903341badec437d9d991cc64"},"iga":{"user":"fikreab.k","pw":"Konso#2557","hash":"5354c76a6812c0e3cbb6675597048869"},"it":{"user":"martha.y","pw":"Dorze#5735","hash":"fb950f3e76fb0acd883583f6342f62f4"},"store":{"user":"kebede.w","pw":"Tiya#5740","hash":"e92c2d48e819a5262beae257fae82e66"},"driver":{"user":"getachew.n","pw":"Melka#3620","hash":"f5b983b96d7560af3580929cccc0fc75"},"researcher":{"user":"selamawit.a","pw":"Sheger#2975","hash":"649fbe34a0a39891cf0002599dbc74ba"},"researcher2":{"user":"nahom.s","pw":"Adwa#7711","hash":"de38fa661fd797a3dae6f504cbafb9c3"},"researcher3":{"user":"rahel.t","pw":"Jinka#5903","hash":"b518a9a5acb120368acb551de2ab415f"}}
+export const demoPassword = (id: string) => ACCOUNTS[id]?.pw || ''
+export const usernameOf = (id: string) => ACCOUNTS[id]?.user || id
+const idOfUser = (u: string) => Object.keys(ACCOUNTS).find(k => ACCOUNTS[k].user === u)
 
 const SESSION = 'eea-one-session-v1', LOG = 'eea-one-access-v1', TRIES = 'eea-one-tries-v1'
 export const IDLE_MIN = 15, MAX_TRIES = 5, LOCK_SEC = 60
@@ -84,21 +86,21 @@ export function Login() {
   const lockLeft = (u: string) => Math.max(0, Math.ceil(((tries[u]?.until || 0) - now) / 1000))
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t) }, [])
   useEffect(() => { if (currentSession()) nav('/today', { replace: true }) }, [nav])
-  const fill = (id: string) => { setUser(id); setPw(demoPassword(id)); setErr(''); setList(false) }
+  const fill = (id: string) => { setUser(usernameOf(id)); setPw(demoPassword(id)); setErr(''); setList(false) }
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); const u = user.trim().toLowerCase(); if (!u || !pw) { setErr('Enter your username and password.'); return }
     if (lockLeft(u)) { setErr(`Too many wrong tries. This account is locked for ${lockLeft(u)} more seconds.`); return }
-    setBusy(true); const ok = HASH[u] && HASH[u] === await fingerprint(u, pw); setBusy(false)
+    const id = idOfUser(u); setBusy(true); const ok = !!id && ACCOUNTS[id].hash === await fingerprint(u, pw); setBusy(false)
     const t = read<Record<string, { n: number; until?: number }>>(TRIES, {})
     if (!ok) {
       const n = (t[u]?.n || 0) + 1; const locked = n >= MAX_TRIES
       t[u] = locked ? { n: 0, until: Date.now() + LOCK_SEC * 1000 } : { n }; write(TRIES, t)
-      if (HASH[u]) logAccess({ who: u, kind: locked ? 'locked' : 'fail', detail: locked ? `${MAX_TRIES} wrong passwords, locked for ${LOCK_SEC} seconds` : `Wrong password, try ${n} of ${MAX_TRIES}` })
+      if (id) logAccess({ who: id, kind: locked ? 'locked' : 'fail', detail: locked ? `${MAX_TRIES} wrong passwords, locked for ${LOCK_SEC} seconds` : `Wrong password, try ${n} of ${MAX_TRIES}` })
       setErr(locked ? `Too many wrong tries. This account is locked for ${LOCK_SEC} seconds.` : `That username and password do not match. ${MAX_TRIES - n} ${MAX_TRIES - n === 1 ? 'try' : 'tries'} left before a short lock.`); setNow(Date.now()); return
     }
     delete t[u]; write(TRIES, t)
-    write(SESSION, { user: u, at: Date.now(), last: Date.now() }); logAccess({ who: u, kind: 'signin' }); dispatch({ type: 'persona', id: u }); ping()
-    nav(from && from !== '/login' && canOpen(u, from) ? from : '/today', { replace: true })
+    write(SESSION, { user: id!, at: Date.now(), last: Date.now() }); logAccess({ who: id!, kind: 'signin' }); dispatch({ type: 'persona', id: id! }); ping()
+    nav(from && from !== '/login' && canOpen(id!, from) ? from : '/today', { replace: true })
   }
   const lockedNow = lockLeft(user.trim().toLowerCase())
   return <div className="loginpage">
@@ -118,13 +120,13 @@ export function Login() {
       <form onSubmit={submit} noValidate>
         <h2>Welcome back</h2>
         {lastTimeout && <p className="loginnote"><Timer size={15} />You were signed out after {IDLE_MIN} minutes without activity.</p>}
-        <label className="loginfield"><span>Username</span><input autoComplete="username" value={user} onChange={e => { setUser(e.target.value); setErr('') }} placeholder="for example ed" autoCapitalize="none" spellCheck={false} /></label>
+        <label className="loginfield"><span>Username</span><input autoComplete="username" value={user} onChange={e => { setUser(e.target.value); setErr('') }} placeholder="for example abebe.w" autoCapitalize="none" spellCheck={false} /></label>
         <label className="loginfield"><span>Password</span><span className="loginpw"><input type={show ? 'text' : 'password'} autoComplete="current-password" value={pw} onChange={e => { setPw(e.target.value); setErr('') }} /><button type="button" className="iconbutton" aria-label={show ? 'Hide password' : 'Show password'} onClick={() => setShow(!show)}>{show ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>
         {err && <p className="loginerr" role="alert">{err}</p>}
         <button className="button primary loginsubmit" disabled={busy || lockedNow > 0}>{lockedNow ? `Locked, ${lockedNow} s` : busy ? 'Checking…' : 'Sign in'}</button>
-        <div className="loginkey"><KeyRound size={16} /><span><b>Executive Director test login</b><small>Username <code>ed</code> · Password <code>{demoPassword('ed')}</code></small></span><button type="button" className="button secondary" onClick={() => fill('ed')}>Fill in</button></div>
+        <div className="loginkey"><KeyRound size={16} /><span><b>Executive Director test login</b><small>Username <code>{usernameOf('ed')}</code> · Password <code>{demoPassword('ed')}</code></small></span><button type="button" className="button secondary" onClick={() => fill('ed')}>Fill in</button></div>
         <button type="button" className="loginlistbtn" aria-expanded={list} onClick={() => setList(!list)}>{list ? 'Hide' : 'Show'} all 28 demo accounts</button>
-        {list && <div className="loginlist">{AREA_ORDER.map(a => <div key={a}><p>{a}</p>{people.filter(p => p.area === a).map(p => <button type="button" key={p.id} onClick={() => fill(p.id)}><span><b>{p.name}</b><small>{p.role}</small></span><code>{p.id}</code><code>{demoPassword(p.id)}</code></button>)}</div>)}</div>}
+        {list && <div className="loginlist">{AREA_ORDER.map(a => <div key={a}><p>{a}</p>{people.filter(p => p.area === a).map(p => <button type="button" key={p.id} onClick={() => fill(p.id)}><span><b>{p.name}</b><small>{p.role}</small></span><code>{usernameOf(p.id)}</code><code>{demoPassword(p.id)}</code></button>)}</div>)}</div>}
         <p className="loginfine"><ShieldCheck size={14} />Demo only: passwords are stored as fingerprints, never as text, and nothing leaves this device.</p>
       </form>
     </section>

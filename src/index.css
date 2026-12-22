@@ -4954,3 +4954,5 @@ html[data-theme=light] .loginerr{color:#a1262b}
   .chatmeta small{white-space:nowrap}
 }
 @media(max-width:760px){.chatmeta .badge{border-radius:10px;padding:4px 9px}}
+.uiselect .uiselectbtn{flex-direction:row!important;justify-content:space-between!important;align-items:center!important;text-align:left;min-height:46px;height:auto}
+.uiselect .uiselectbtn span{flex:1 1 auto;text-align:left}
