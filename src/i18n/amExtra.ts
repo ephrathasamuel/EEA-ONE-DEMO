@@ -426,9 +426,9 @@ export const AM_EXTRA: Record<string, string> = {
   'Ministry of Planning and Development': 'የፕላንና ልማት ሚኒስቴር',
   'Regional conference co hosting': 'ክልላዊ ጉባኤን በጋራ ማዘጋጀት',
   'Hawassa University': 'ሀዋሳ ዩኒቨርሲቲ',
-  'Approved by Executive Director': 'በዋና ዳይሬክተሩ ጸድቋል',
+  'Approved by Chief Executive Officer': 'በዋና ሥራ አስፈጻሚው ጸድቋል',
   'APPROVED BY': 'ያጸደቀው',
-  'Executive Director': 'ዋና ዳይሬክተር',
+  'Chief Executive Officer': 'ዋና ሥራ አስፈጻሚ',
   'Demo stamp, not a legal signature': 'የማሳያ ማኅተም፣ ሕጋዊ ፊርማ አይደለም',
   'Manuscript review returned': 'የእጅ ጽሑፍ ግምገማ ተመልሷል',
   'Ethiopian Journal of Economics reviewer': 'የኢትዮጵያ ኢኮኖሚክስ መጽሔት ገምጋሚ',
@@ -439,7 +439,7 @@ export const AM_EXTRA: Record<string, string> = {
   'Incoming': 'ገቢ',
   'Outgoing': 'ወጪ',
   'Filed': 'ተመዝግቧል',
-  'With Executive Director': 'ከዋና ዳይሬክተሩ ጋር',
+  'With Chief Executive Officer': 'ከዋና ሥራ አስፈጻሚው ጋር',
 
   // Operations
   'Printer toner': 'የፕሪንተር ቀለም',

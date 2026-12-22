@@ -3,7 +3,7 @@ import { AlertTriangle, Check, CalendarDays, FileDown, BookOpen, Activity, Inbox
 import { useDemo, people, isOpenFor, canSeeRequest } from './state/store'
 import type { Request } from './state/store'
 
-/* The Executive Director's desk: decisions first, then exceptions, each linked to its record.
+/* The Chief Executive Officer's desk: decisions first, then exceptions, each linked to its record.
    Every figure here is demo data and is labelled as such. */
 
 export type Project = readonly [string, string, string, string, number, number] // id, name, funder, period, budget, spent

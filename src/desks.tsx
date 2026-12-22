@@ -152,7 +152,7 @@ function FinanceDesk() {
   </Desk>
 }
 
-/* ---------- Finance and Administration Head: administration and control ---------- */
+/* ---------- Director, Administration and Finance: administration and control ---------- */
 function AdminDesk() {
   const { state } = useDemo()
   const mine = state.requests.filter(r => isOpenFor(r, 'fah'))
@@ -259,7 +259,7 @@ function BoardDesk({ treasurer }: { treasurer: boolean }) {
   const [vote, setVote] = useDesk<Record<string, string>>('board-vote', {})
   const DEC = [{ id: 'd1', t: 'Approve the 2027 International Conference budget, Br 1.2 million' }, { id: 'd2', t: 'Adopt the revised staff travel policy' }]
   return <Desk icon={Landmark} title="Board portal" sub={`Executive Committee meeting, ${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}, 10:00.`} rule="Board members see summaries and decisions, not individual staff requests or payments.">
-    <Panel title="Meeting pack"><Checks name="board-pack" items={['Minutes of the last meeting', "Executive Director's report", 'Finance pack, second quarter', 'Conference plan 2027', 'Risk register update']} /></Panel>
+    <Panel title="Meeting pack"><Checks name="board-pack" items={['Minutes of the last meeting', "Chief Executive Officer's report", 'Finance pack, second quarter', 'Conference plan 2027', 'Risk register update']} /></Panel>
     <Panel title="Decisions for your vote" wide>
       <ul className="rlist">{DEC.map(x => <li key={x.id}><span className="rmain"><b>{x.t}</b><small>Paper in the meeting pack</small></span><span className="ract">{vote[x.id] ? <Status tone={vote[x.id] === 'For' ? 'green' : vote[x.id] === 'Against' ? 'red' : 'amber'}>Your vote: {vote[x.id]}</Status> : ['For', 'Against', 'Abstain'].map(v => <button key={v} type="button" className="button secondary" onClick={() => { setVote({ ...vote, [x.id]: v }); say(`Vote recorded: ${v}`) }}>{v}</button>)}{!vote[x.id] && <button type="button" className="textlink" onClick={() => { setVote({ ...vote, [x.id]: 'Recused, conflict declared' }); say('Conflict declared, you are recused from this vote') }}>Declare a conflict</button>}</span></li>)}</ul>
     </Panel>
@@ -272,12 +272,12 @@ function BoardDesk({ treasurer }: { treasurer: boolean }) {
 function EADesk() {
   const [reg, setReg] = useDesk<Record<string, string>>('ea-reg', {})
   const IN = [{ id: 'l1', from: 'Ministry of Planning and Development', t: 'Invitation to the budget consultation' }, { id: 'l2', from: 'Partner foundation', t: 'Grant reporting template, 2027' }]
-  return <Desk icon={ClipboardList} title="Executive office" sub="The Executive Director's day, incoming letters to register and the next board pack." rule="You route and prepare. Approving spending stays with the Executive Director and Finance.">
-    <Panel title="Executive Director today"><ul className="rmini"><li><span>09:00</span><b>Management meeting</b></li><li><span>11:30</span><b>Partner call</b></li><li><span>14:00</span><b>Sign outgoing letters</b></li><li><span>16:00</span><b>Board pack review</b></li></ul></Panel>
+  return <Desk icon={ClipboardList} title="Executive office" sub="The Chief Executive Officer's day, incoming letters to register and the next board pack." rule="You route and prepare. Approving spending stays with the Chief Executive Officer and Finance.">
+    <Panel title="Chief Executive Officer today"><ul className="rmini"><li><span>09:00</span><b>Management meeting</b></li><li><span>11:30</span><b>Partner call</b></li><li><span>14:00</span><b>Sign outgoing letters</b></li><li><span>16:00</span><b>Board pack review</b></li></ul></Panel>
     <Panel title="Incoming letters" wide more={['Letters', '/letters']}>
       <ul className="rlist">{IN.map(l => <li key={l.id}><span className="rmain"><b>{l.t}</b><small>{l.from}</small></span><span className="ract">{reg[l.id] ? <Status tone="green">{reg[l.id]}</Status> : <button type="button" className="button secondary" onClick={() => { const n = `EEA/IN/${String(214 + Object.keys(reg).length).padStart(4, '0')}`; setReg({ ...reg, [l.id]: n }); say(`Registered as ${n}`) }}>Register</button>}</span></li>)}</ul>
     </Panel>
-    <Panel title="Board pack preparation"><Checks name="ea-pack" items={['Agenda agreed with the President', "Executive Director's report", 'Finance pack from the Finance Head', 'Minutes of the last meeting', 'Pack sent to members']} /></Panel>
+    <Panel title="Board pack preparation"><Checks name="ea-pack" items={['Agenda agreed with the President', "Chief Executive Officer's report", 'Finance pack from the Finance Head', 'Minutes of the last meeting', 'Pack sent to members']} /></Panel>
   </Desk>
 }
 
@@ -316,7 +316,7 @@ function WorkbenchDesk({ id }: { id: string }) {
   </Desk>
 }
 
-/* ---------- Executive Director: control tower ---------- */
+/* ---------- Chief Executive Officer: control tower ---------- */
 function EDDesk() {
   const { state } = useDemo()
   const mine = state.requests.filter(r => isOpenFor(r, 'ed')).length

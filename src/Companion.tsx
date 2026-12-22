@@ -266,7 +266,7 @@ const STAGES_AM = ['ደርሷል', 'የአርትዖት ፍተሻ', 'የአርት
 function PremiumTier() {
   const { T, am } = useT()
   const [subs, setSubs] = useState<Submission[]>(loadSubs)
-  const [open, setOpen] = useState(false); const [paid, setPaid] = useState(false)
+  const [open, setOpen] = useState(false)
   const [f, setF] = useState({ title: '', topic: '', file: '' })
   const fileRef = useRef<HTMLInputElement>(null)
   const update = (s: Submission[]) => { setSubs(s); saveSubs(s) }
@@ -276,26 +276,31 @@ function PremiumTier() {
     if (!f.title.trim()) { toast(T('Add a title first', 'መጀመሪያ ርዕስ ያስገቡ')); return }
     if (!f.topic) { toast(T('Choose a topic', 'ርዕሰ ጉዳይ ይምረጡ')); return }
     if (!f.file) { toast(T('Choose a file or use the sample file', 'ፋይል ይምረጡ ወይም የናሙና ፋይሉን ይጠቀሙ')); return }
-    if (!paid) { toast(T('Confirm the Author plan payment first', 'መጀመሪያ የደራሲ ዕቅድ ክፍያን ያረጋግጡ')); return }
     update([{ id: String(Date.now()), title: f.title.trim(), topic: f.topic, file: f.file, stage: 0, when: new Date().toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' }) }, ...subs])
-    setF({ title: '', topic: '', file: '' }); setPaid(false); if (fileRef.current) fileRef.current.value = ''; setOpen(false)
+    setF({ title: '', topic: '', file: '' }); if (fileRef.current) fileRef.current.value = ''; setOpen(false)
     toast(T('Submitted. The Editor in Chief has it now.', 'ገብቷል። አሁን በዋና አዘጋጁ እጅ ነው።'))
   }
   return <>
-    <SectionTitle>{T('Publish with EEA', 'ከEEA ጋር ያሳትሙ')}</SectionTitle>
+    <SectionTitle>{T('Join EEA', 'የEEA አባል ይሁኑ')}</SectionTitle>
     <div className="plans">
-      {[['Reader', T('Free', 'ነጻ'), [T('Plain language briefs', 'ቀላል ማጠቃለያዎች'), T('Research assistant', 'የጥናት ረዳት'), T('Listen to briefs', 'ማጠቃለያዎችን ማዳመጥ')]], ['Member', 'Br 1,200 / ' + T('year', 'ዓመት'), [T('Full reports and data', 'ሙሉ ሪፖርቶችና መረጃ'), T('50% off publications', 'በኅትመቶች 50% ቅናሽ'), T('Conference discount', 'የጉባኤ ቅናሽ')]], ['Author', 'Br 2,500 / ' + T('year', 'ዓመት'), [T('Publish your economics articles', 'የኢኮኖሚክስ ጽሑፎችዎን ያሳትሙ'), T('Editorial check before release', 'ከመለቀቁ በፊት የአርትዖት ፍተሻ'), T('Your own readership stats', 'የራስዎ የንባብ ስታቲስቲክስ')]]].map(([n, price, items], k) => <Card key={n as string} className={'plan' + (k === 2 ? ' best' : '')}>
-        <span className="eyebrow">{n as string}</span><b className="price">{price as string}</b>
-        <ul>{(items as string[]).map(x => <li key={x}><Check size={14} />{x}</li>)}</ul>
-        {k === 2 && <button type="button" className="button primary wide" onClick={() => setOpen(o => !o)}><Upload size={15} />{open ? T('Close form', 'ቅጹን ዝጋ') : T('Submit an article', 'ጽሑፍ ያስገቡ')}</button>}
+      {([
+        [T('Student', 'ተማሪ'), 'Br 100', 'Br 100', T('Current student ID from a university or college', 'ከዩኒቨርሲቲ ወይም ኮሌጅ የተሰጠ የአሁኑ የተማሪ መታወቂያ')],
+        [T('Associate', 'ተባባሪ'), 'Br 25', 'Br 150', T('Copy of a diploma, degree or above', 'የዲፕሎማ፣ የዲግሪ ወይም ከዚያ በላይ ቅጂ')],
+        [T('Full member', 'ሙሉ አባል'), 'Br 50', 'Br 300', T('First degree, original and one copy, and two photos for the ID', 'የመጀመሪያ ዲግሪ ዋናውና አንድ ቅጂ፣ ለመታወቂያ ሁለት ፎቶ')],
+        [T('Institutional', 'ተቋማዊ'), 'Br 500', 'Br 5,000', T('For organisations', 'ለድርጅቶች')],
+      ] as const).map(([n, reg, fee, need]) => <Card key={n} className="plan">
+        <span className="eyebrow">{n}</span><b className="price">{fee}<small> / {T('year', 'ዓመት')}</small></b>
+        <ul><li><Check size={14} />{T('Registration', 'ምዝገባ')} {reg}, {T('once', 'አንድ ጊዜ')}</li><li><Check size={14} />{need}</li></ul>
       </Card>)}
     </div>
-    <small className="muted planote">{T('Demo pricing; EEA sets the final prices. The Author plan is for member articles on the Companion. Submitting to the Ethiopian Journal of Economics stays free, with double blind peer review.', 'የማሳያ ዋጋ፤ የመጨረሻውን ዋጋ EEA ይወስናል። የደራሲ ዕቅዱ በአጋዡ ላይ ለሚወጡ የአባላት ጽሑፎች ነው። ለኢትዮጵያ ኢኮኖሚክስ ጆርናል ማስገባት ነጻ ሆኖ ይቀጥላል።')}</small>
+    <small className="muted planote">{T('Fees as listed on the EEA membership page (eea-et.org). Confirm current fees with EEA before paying. Payment goes to the Commercial Bank of Ethiopia account named Ethiopian Economics Association. The Research Companion stays free for everyone.', 'ክፍያዎቹ በEEA የአባልነት ገጽ (eea-et.org) እንደተዘረዘሩት ናቸው። ከመክፈልዎ በፊት የአሁኑን ክፍያ ከEEA ያረጋግጡ። ክፍያው በኢትዮጵያ ንግድ ባንክ በኢትዮጵያ ኢኮኖሚክስ ማኅበር ስም ወዳለው ሒሳብ ይገባል። የጥናት አጋዡ ለሁሉም ነጻ ነው።')}</small>
+    <SectionTitle>{T('Submit an article', 'ጽሑፍ ያስገቡ')}</SectionTitle>
+    <Card className="plan submitcard"><p>{T('Send a manuscript to the Ethiopian Journal of Economics. Submitting is free; the Editor in Chief checks it and sends it to double blind peer review.', 'የእጅ ጽሑፍ ለኢትዮጵያ ኢኮኖሚክስ ጆርናል ይላኩ። ማስገባት ነጻ ነው፤ ዋና አዘጋጁ ፈትሾ ለሁለትዮሽ ስውር የአቻ ግምገማ ይልካል።')}</p>
+      <button type="button" className="button primary" onClick={() => setOpen(o => !o)}><Upload size={15} />{open ? T('Close form', 'ቅጹን ዝጋ') : T('Submit an article', 'ጽሑፍ ያስገቡ')}</button></Card>
     {open && <Card className="authorform"><form onSubmit={submit} noValidate>
       <label>{T('Article title', 'የጽሑፉ ርዕስ')}<input id="a-title" value={f.title} maxLength={160} onChange={e => setF({ ...f, title: e.target.value })} placeholder={T('e.g. Inflation and wages in Ethiopian towns', 'ለምሳሌ፦ በኢትዮጵያ ከተሞች የዋጋ ግሽበትና ደመወዝ')} /></label>
       <label>{T('Topic', 'ርዕሰ ጉዳይ')}<UiSelect id="a-topic" value={f.topic} onChange={v => setF({ ...f, topic: v })} options={TOPICS.slice(1)} /></label>
       <label>{T('Manuscript', 'የእጅ ጽሑፍ')}<div className="filepick"><input ref={fileRef} type="file" aria-label={T('Choose manuscript file', 'የእጅ ጽሑፍ ፋይል ይምረጡ')} accept=".pdf,.doc,.docx" onChange={e => pick(e.target.files?.[0]?.name || '')} /><button type="button" className="button secondary" onClick={() => setF({ ...f, file: 'sample-article.pdf' })}>{T('Use sample file', 'የናሙና ፋይል ተጠቀም')}</button>{f.file && <span className="filename"><FileText size={14} />{f.file}</span>}</div></label>
-      <label className="paycheck"><input type="checkbox" checked={paid} onChange={e => setPaid(e.target.checked)} />{T('Pay Br 2,500 for the Author plan with Telebirr (demo, no money moves)', 'ለደራሲ ዕቅድ Br 2,500 በቴሌብር ይክፈሉ (ማሳያ፣ ገንዘብ አይንቀሳቀስም)')}</label>
       <button type="submit" className="button primary"><Send size={15} />{T('Send for editorial check', 'ለአርትዖት ፍተሻ ላክ')}</button>
     </form></Card>}
     {subs.length > 0 && <Card className="subs"><h3>{T('My submissions', 'ያስገባኋቸው')}</h3>{subs.map(s => <div className="subrow" key={s.id}>
