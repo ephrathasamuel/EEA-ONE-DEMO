@@ -12,7 +12,7 @@ export const people:Person[] = [
 ].map(([id,name,role,area])=>({id,name,role,area,initials:String(name).split(' ').map(s=>s[0]).slice(0,2).join('')})) as Person[]
 const initial:Request[] = [
  {id:'hawassa',title:'Ask for travel money',type:'Travel',person:'researcher',amount:18400,project:'Macroeconomic Shock Resilience',status:'Needs you',step:0,route:['macro','finance','cashier','accountant'],due:dayFromNow(0),last:'I’m travelling to Hawassa for the household survey.'},
- {id:'car',title:'Book a car for Hawassa',type:'Vehicle',person:'researcher',project:'Macroeconomic Shock Resilience',status:'Needs you',step:0,route:['driver'],due:dayFromNow(1),last:'Can I book a car for the survey visit?'},
+ {id:'car',title:'Book a car for Hawassa',type:'Vehicle',person:'researcher',project:'Macroeconomic Shock Resilience',status:'Needs you',step:0,route:['driver','fah'],due:dayFromNow(1),last:'Can I book a car for the survey visit?'},
  {id:'toner',title:'Buy printer toner',type:'Purchase',person:'pub',amount:6200,project:'Office operations',status:'Finance',step:1,route:['store','finance','cashier'],due:dayFromNow(1),last:'The printer is almost out of toner.'},
  {id:'venue',title:'Record venue hire income',type:'Income',person:'iga',amount:32000,project:'Income generating activities',status:'Done',step:3,route:['iga','accountant'],due:dayFromNow(-2),last:'Payment received for the training room.'},
  {id:'conference',title:'Conference transport plan',type:'Event',person:'conf',amount:85000,project:'International Conference',status:'Waiting',step:1,route:['conf','finance','ed'],due:dayFromNow(7),last:'Three vehicle options are ready.'},

@@ -127,6 +127,11 @@ export function Login() {
         <div className="loginkey"><KeyRound size={16} /><span><b>Executive Director test login</b><small>Username <code>{usernameOf('ed')}</code> · Password <code>{demoPassword('ed')}</code></small></span><button type="button" className="button secondary" onClick={() => fill('ed')}>Fill in</button></div>
         <button type="button" className="loginlistbtn" aria-expanded={list} onClick={() => setList(!list)}>{list ? 'Hide' : 'Show'} all 28 demo accounts</button>
         {list && <div className="loginlist">{AREA_ORDER.map(a => <div key={a}><p>{a}</p>{people.filter(p => p.area === a).map(p => <button type="button" key={p.id} onClick={() => fill(p.id)}><span><b>{p.name}</b><small>{p.role}</small></span><code>{usernameOf(p.id)}</code><code>{demoPassword(p.id)}</code></button>)}</div>)}</div>}
+        <details className="loginreal"><summary>What is real in this demo</summary><ul>
+          <li><b>Simulated:</b> people, requests, budgets and projects are demo data. Accounts, sessions and the access log are kept on this device only.</li>
+          <li><b>Live:</b> the Research desk searches OpenAlex, Crossref, DOAJ and Europe PMC on the open web.</li>
+          <li><b>For the real system:</b> accounts on EEA's own server with Argon2 password hashing, single sign on, HTTPS, a shared database with backups, and the access log kept on the server where no one can edit it.</li>
+        </ul></details>
         <p className="loginfine"><ShieldCheck size={14} />Demo only: passwords are stored as fingerprints, never as text, and nothing leaves this device.</p>
       </form>
     </section>

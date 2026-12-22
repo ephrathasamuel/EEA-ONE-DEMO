@@ -9,7 +9,18 @@ const STYLES = ['gold', 'ebony', 'walnut'] as const
 function Ornate({ f, k, big, lazy }: { f: Frame; k: number; big?: boolean; lazy?: boolean }) {
   return <span className={'fframe ' + STYLES[k % STYLES.length] + ' ' + (f.kind || 'photo') + (big ? ' big' : '')}>
     <i className="fc tl" /><i className="fc tr" /><i className="fc bl" /><i className="fc br" />
-    <span className="fmat"><img src={f.src} alt={big ? f.alt : ''} loading={lazy ? 'lazy' : undefined} draggable={false} /></span>
+    <span className="fmat"><img src={f.src} alt={big ? f.alt : ''} loading={lazy ? 'lazy' : undefined} draggable={false} />{big && <i className="fgleam" aria-hidden="true" />}</span>
+    {big && <Seal />}
+  </span>
+}
+
+// The association's seal, pressed onto the spotlit piece each time it changes.
+function Seal() {
+  return <span className="fseal" aria-hidden="true"><i className="fsealring" />
+    <svg viewBox="0 0 100 100"><defs><path id="fsealpath" d="M50 50 m-34 0 a34 34 0 1 1 68 0 a34 34 0 1 1 -68 0" /></defs>
+      <circle cx="50" cy="50" r="47" className="s1" /><circle cx="50" cy="50" r="41" className="s2" /><circle cx="50" cy="50" r="25" className="s2" />
+      <text className="s3"><textPath href="#fsealpath" startOffset="0">ETHIOPIAN ECONOMICS ASSOCIATION · ETHIOPIAN ECONOMICS ·</textPath></text>
+      <text x="50" y="49" textAnchor="middle" className="s4">EEA</text><text x="50" y="61" textAnchor="middle" className="s5">1991</text></svg>
   </span>
 }
 

@@ -4956,3 +4956,25 @@ html[data-theme=light] .loginerr{color:#a1262b}
 @media(max-width:760px){.chatmeta .badge{border-radius:10px;padding:4px 9px}}
 .uiselect .uiselectbtn{flex-direction:row!important;justify-content:space-between!important;align-items:center!important;text-align:left;min-height:46px;height:auto}
 .uiselect .uiselectbtn span{flex:1 1 auto;text-align:left}
+/* hero: seal press and one gold shine each time a piece is spotlit (plays once, no loop) */
+.fframe.big{position:relative}
+.fframe.big .fmat{position:relative;overflow:hidden}
+.fgleam{position:absolute;inset:-20% auto -20% -60%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,236,190,.0) 20%,rgba(255,240,205,.55) 50%,transparent 80%);transform:translateX(0) skewX(-14deg);opacity:0;pointer-events:none;mix-blend-mode:screen;animation:fgleam 1.1s cubic-bezier(.2,.7,.2,1) 1.25s 1 both}
+@keyframes fgleam{0%{opacity:0;transform:translateX(0) skewX(-14deg)}15%{opacity:1}100%{opacity:0;transform:translateX(420%) skewX(-14deg)}}
+.fseal{position:absolute;right:-16px;bottom:-16px;width:clamp(58px,22%,84px);aspect-ratio:1;z-index:3;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35));animation:fseal .42s cubic-bezier(.3,1.5,.5,1) .8s 1 both}
+.fseal svg{width:100%;height:100%;display:block}
+.fseal .s1{fill:#b8913f;stroke:#7a5c1f;stroke-width:1.5}
+.fseal .s2{fill:none;stroke:#f3dfa6;stroke-width:1;opacity:.75}
+.fseal .s3{font:700 7.6px/1 Poppins,sans-serif;letter-spacing:.6px;fill:#fff4d6}
+.fseal .s4{font:700 15px/1 Poppins,sans-serif;fill:#fff8e6;letter-spacing:1px}
+.fseal .s5{font:600 8px/1 Poppins,sans-serif;fill:#f3dfa6}
+.fsealring{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(243,223,166,.7);opacity:0;animation:fsealring .7s ease-out 1.05s 1 both}
+@keyframes fseal{0%{opacity:0;transform:scale(1.9) rotate(-18deg)}60%{opacity:1;transform:scale(.92) rotate(2deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+@keyframes fsealring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.7)}}
+.fspot.still .fseal,.fspot.still .fgleam,.fspot.still .fsealring{animation:none}
+.fspot.still .fgleam,.fspot.still .fsealring{display:none}
+@media(prefers-reduced-motion:reduce){.fseal,.fgleam,.fsealring{animation:none!important}.fgleam,.fsealring{display:none}}
+.loginreal{border:1px solid rgba(var(--ink),.12);border-radius:12px;padding:10px 14px;font-size:13.5px;color:var(--secondary)}
+.loginreal summary{cursor:pointer;font-weight:600;color:var(--text)}
+.loginreal ul{margin:10px 0 2px;padding-left:18px;display:grid;gap:8px;line-height:1.5}
+.loginreal b{color:var(--text)}
