@@ -105,8 +105,8 @@ export function Landing() {
         <div className="lhead"><span className="eyebrow">From the association</span><h2>Built for the people who do the work.</h2></div>
         <div className="peoplestrip" aria-label="Photos of EEA people at work">
           {[{ src: photoPartnership, alt: 'EEA and Debre Markos University partnership signing', caption: 'Partnership with Debre Markos University' },
-            { src: photoSigning, alt: 'Officials at an EEA partnership signing', caption: 'Research partnership signing' },
-            { src: photoTraining, alt: 'An EEA training session', caption: 'Training and capacity building' }].map((f, k) => <figure key={f.caption} style={{ animationDelay: `${k * 120}ms` }}><img src={f.src} alt={f.alt} loading="lazy" /><figcaption>{f.caption}</figcaption></figure>)}
+            { src: photoSigning, alt: 'Officials at an EEA partnership signing', caption: 'Research partnership signing', pos: 'center 18%' },
+            { src: photoTraining, alt: 'An EEA training session', caption: 'Training and capacity building' }].map((f, k) => <figure key={f.caption} style={{ animationDelay: `${k * 120}ms` }}><img src={f.src} alt={f.alt} loading="lazy" style={{ objectPosition: (f as { pos?: string }).pos || 'center' }} /><figcaption>{f.caption}</figcaption></figure>)}
         </div>
         <p className="lcredit">Photos: Ethiopian Economics Association, eea-et.org</p>
       </section>

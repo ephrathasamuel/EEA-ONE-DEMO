@@ -4783,3 +4783,6 @@ table.budget tr.total td{font-weight:700;border-bottom:0;font-size:15.5px}
 .peoplestrip{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible;scroll-snap-type:none}
 .peoplestrip figure{flex:none;min-width:0}
 @media (max-width:760px){.peoplestrip{grid-template-columns:1fr;gap:22px}}
+
+/* people: one shared height; wide photos lose only edge space, the signing photo loses the table banner */
+.peoplestrip img{aspect-ratio:1.8;height:auto;object-fit:cover}
