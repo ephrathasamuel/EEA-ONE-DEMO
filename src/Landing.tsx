@@ -16,7 +16,7 @@ function useScrollReveal() {
 }
 import { Link } from 'react-router-dom'
 import { HighlandRidge } from './Signature'
-import { ArrowRight, BookOpen, Menu, X, CalendarDays, Check, Languages, MessageCircle, ShieldCheck, Wallet } from 'lucide-react'
+import { ArrowRight, ArrowUp, ExternalLink, BookOpen, Menu, X, CalendarDays, Check, Languages, MessageCircle, ShieldCheck, Wallet } from 'lucide-react'
 import { EmblemMark } from './Logo'
 import coverOutlook from './assets/cover-outlook.jpg'
 import coverQmu from './assets/cover-qmu.jpg'
@@ -111,7 +111,7 @@ export function Landing() {
         </div>
       </section>
 
-      <section className="lreel" aria-label="How a request moves">
+      <section className="lreel" id="route" aria-label="How a request moves">
         <div className="lreelphoto lreelmap"><img src={requestRoute} alt="" /></div>
         <div className="lreelshade" />
         <div className="lreelcopy">
@@ -140,7 +140,40 @@ export function Landing() {
         <Link to="/today" className="button primary big">Open EEA One <ArrowRight size={18} /></Link>
       </section>
 
-      <footer className="lfoot"><EmblemMark /><span>EEA One · clickable demo for the Ethiopian Economics Association · demo data, not live records</span></footer>
+      <footer className="lfooter">
+        <div className="lfootmain">
+          <div className="lfootbrand">
+            <Link to="/" className="lfootlogo" aria-label="EEA One home"><EmblemMark /><span><b>EEA One</b><small lang="am">የኢትዮጵያ ኢኮኖሚክስ አሶሴሽን</small></span></Link>
+            <p>The association's office, research and members in one place, in English and Amharic.</p>
+            <Link to="/today" className="button primary">Open the office <ArrowRight size={16} /></Link>
+          </div>
+          <nav className="lfootcol" aria-label="Explore">
+            <h4>Explore</h4>
+            <button type="button" onClick={() => jump('features')}>What EEA One does</button>
+            <button type="button" onClick={() => jump('route')}>How a request moves</button>
+            <button type="button" onClick={() => jump('association')}>The association</button>
+            <Link to="/companion">Research Companion</Link>
+          </nav>
+          <nav className="lfootcol" aria-label="Workspace">
+            <h4>Workspace</h4>
+            <Link to="/login">Sign in</Link>
+            <Link to="/today">Today</Link>
+            <Link to="/research">Publications</Link>
+            <Link to="/ask">Help</Link>
+          </nav>
+          <div className="lfootcol">
+            <h4>The association</h4>
+            <a href="https://eea-et.org" target="_blank" rel="noreferrer">eea-et.org <ExternalLink size={13} /></a>
+            <span>Lemi Kura, Addis Ababa</span>
+            <span>Serving Ethiopia's economists since 1991</span>
+          </div>
+        </div>
+        <div className="lfootbar">
+          <span>© {new Date().getFullYear()} EEA One · clickable demo with sample data, not live records</span>
+          <span>Photos: Ethiopian Economics Association</span>
+          <button type="button" className="lfoottop" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><ArrowUp size={15} />Back to top</button>
+        </div>
+      </footer>
     </div>
   )
 }
