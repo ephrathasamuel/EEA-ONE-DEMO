@@ -55,6 +55,20 @@ const nameOf = (id: string) => people.find(p => p.id === id)?.name || id
 const SHARED = ['/today', '/chats', '/new', '/search', '/me', '/companion']
 const RESEARCH = ['research', 'coord', 'trade', 'macro', 'gender', 'welfare', 'researcher', 'researcher2', 'researcher3']
 const GOV = ['pres', 'vp', 'treas', 'ec']
+export const AREA_DOES: Record<string, string> = {
+  '/desk': 'Search open research sources and build an evidence table',
+  '/ask': 'Ask questions answered from EEA publications, with sources',
+  '/research': 'Read, review and track EEA publications and their reach',
+  '/projects': 'See project budgets, milestones and linked requests',
+  '/insights': 'View economic indicators and readership trends',
+  '/finance': 'See budgets, spending and the payment queue; pay only on your own step',
+  '/events': 'Plan events, the conference and venue bookings',
+  '/letters': 'Register, route and track incoming and outgoing letters',
+  '/operations': 'Handle vehicles, stock and IT help',
+  '/members': 'View the member register and renewals',
+  '/overview': 'See approvals, budgets and the publication pipeline across EEA',
+  '/access': 'Decide who sees each area',
+}
 const AREAS: Record<string, { label: string; who: string[]; owner: string }> = {
   '/desk': { label: 'Research desk', owner: 'research', who: ['ed', ...RESEARCH] },
   '/ask': { label: 'Research assistant', owner: 'research', who: ['ed', ...RESEARCH] },
@@ -219,7 +233,7 @@ export function AccessPanel({ user }: { user: string }) {
         <div><h3>What you do</h3><ul className="accessduties">{dutiesOf(user).map(d => <li key={d}><Check size={16} /><span>{d}</span></li>)}</ul></div>
         <div><h3>Areas</h3><ul className="accessareas">
           <li className="on"><Check size={15} /><span><b>Today, chats, requests and search</b><small>Your daily work</small></span></li>
-          {open.map(([k, v]) => <li key={k} className="on"><Check size={15} /><span><b>{v.label}</b><small>{v.owner === user ? 'You run this area' : 'Open to you'}</small></span></li>)}
+          {open.map(([k, v]) => <li key={k} className="on"><Check size={15} /><span><b>{v.label}</b><small>{AREA_DOES[k]}{v.owner === user ? ' · You run this area' : ''}</small></span></li>)}
         </ul></div>
       </div>
     </section>

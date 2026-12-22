@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ShieldCheck, RotateCcw, Check, Search } from 'lucide-react'
 import { people, useDemo } from './state/store'
-import { EDITABLE_AREAS, canOpen, isStandard, changedFor, setAccess, resetAccess, useAccessRules } from './auth'
+import { AREA_DOES, EDITABLE_AREAS, canOpen, isStandard, changedFor, setAccess, resetAccess, useAccessRules } from './auth'
 
 /* The CEO decides who sees which area. Approvals and payments still follow each request's route,
    so opening an area never lets someone approve or pay outside their step. */
@@ -27,7 +27,7 @@ export function AccessControl() {
           {changed.length > 0 && <button type="button" className="button secondary" onClick={() => { resetAccess(me, sel); say(`${person.name} is back to the standard areas`) }}><RotateCcw size={14} />Reset</button>}</div>
         <p className="acfixed"><Check size={14} />Today, chats, requests, search and the Research Companion are open to everyone.</p>
         <ul className="acrows">{areas.map(a => { const on = canOpen(sel, a.path); const std = isStandard(sel, a.path); const diff = on !== std; return <li key={a.path} className={diff ? 'diff' : ''}>
-          <span><b>{a.label}</b><small>{diff ? (on ? 'Given by you' : 'Removed by you') : std ? 'Standard for this role' : 'Not part of this role'}</small></span>
+          <span><b>{a.label}</b><i className="acdoes">{AREA_DOES[a.path]}</i><small>{diff ? (on ? 'Given by you' : 'Removed by you') : std ? 'Standard for this role' : 'Not part of this role'}</small></span>
           <button type="button" role="switch" aria-checked={on} aria-label={`${a.label} for ${person.name}`} className={'acswitch' + (on ? ' on' : '')} onClick={() => { setAccess(me, sel, a.path, !on); say(`${a.label} ${!on ? 'opened for' : 'closed for'} ${person.name}`) }}><i /></button>
         </li> })}</ul>
         <div className="acfoot"><small>Changed areas show in gold. Only the Executive Director sees this page.</small><button type="button" className="textlink" onClick={() => { resetAccess(me); say('Every area is back to the standard roles') }}>Reset everyone</button></div>
