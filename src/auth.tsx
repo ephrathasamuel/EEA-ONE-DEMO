@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, KeyRound, Lock, LogOut, ShieldCheck, History, UserCheck, Timer, Building2 } from 'lucide-react'
+import { Eye, EyeOff, KeyRound, Lock, LogOut, ShieldCheck, History, UserCheck, Timer, Building2, Check } from 'lucide-react'
 import { people, useDemo } from './state/store'
 import { Logo } from './Logo'
 
@@ -150,13 +150,23 @@ const KIND: Record<AccessEvent['kind'], string> = { signin: 'Signed in', fail: '
 export function AccessPanel({ user }: { user: string }) {
   const nav = useNavigate(); const [log, setLog] = useState(accessLog); const [all, setAll] = useState(false)
   useEffect(() => { const f = () => setLog(accessLog()); window.addEventListener('eea-access', f); return () => window.removeEventListener('eea-access', f) }, [])
-  const open = Object.entries(AREAS).filter(([k]) => canOpen(user, k)); const closed = Object.entries(AREAS).filter(([k]) => !canOpen(user, k))
+  const open = Object.entries(AREAS).filter(([k]) => canOpen(user, k))
   const lim = limitOf(user); const admin = seesAccessLog(user); const rows = (admin && all ? log : log.filter(e => e.who === user)).slice(0, 12)
   return <>
-    <h2 className="sectiontitle">Responsibilities and access</h2>
+    <div className="sectiontitle"><h2>Responsibilities and access</h2></div>
     <section className="card accesscard">
-      <div><h3>What you do</h3><ul>{dutiesOf(user).map(d => <li key={d}>{d}</li>)}</ul><p className="accesslimit">{lim ? `Approval limit: Br ${lim.toLocaleString('en-US')}` : 'You can send requests; approvals go to your team leader or office head.'}</p></div>
-      <div><h3>Areas you can open</h3><p className="accesschips">{user === 'ed' ? <span className="on">Every area</span> : <><span className="on">Today, chats, requests and research tools</span>{open.map(([k, v]) => <span className="on" key={k}>{v.label}</span>)}</>}</p>{closed.length > 0 && <><h3>Kept with other offices</h3><p className="accesschips">{closed.map(([k, v]) => <span key={k}>{v.label}</span>)}</p></>}</div>
+      <div className="accesstop">
+        <span className="accessrole"><ShieldCheck size={20} /><span><small>Your role</small><b>{people.find(p => p.id === user)?.role}</b></span></span>
+        <span className="accessstat"><small>Approval limit</small><b>{lim ? `Br ${lim.toLocaleString('en-US')}` : 'None'}</b><em>{lim ? 'per request' : 'Approvals go to your team leader or office head'}</em></span>
+        <span className="accessstat"><small>Areas open to you</small><b>{user === 'ed' ? <>All {Object.keys(AREAS).length + 1}</> : <>{open.length + 1} <i>of {Object.keys(AREAS).length + 1}</i></>}</b><em>{user === 'ed' ? 'The only account that opens every area' : 'The rest stay with the offices that run them'}</em></span>
+      </div>
+      <div className="accessbody">
+        <div><h3>What you do</h3><ul className="accessduties">{dutiesOf(user).map(d => <li key={d}><Check size={16} /><span>{d}</span></li>)}</ul></div>
+        <div><h3>Areas</h3><ul className="accessareas">
+          <li className="on"><Check size={15} /><span><b>Today, chats, requests and research tools</b><small>Everyone</small></span></li>
+          {Object.entries(AREAS).map(([k, v]) => { const ok = canOpen(user, k); const owner = people.find(p => p.id === v.owner); return <li key={k} className={ok ? 'on' : ''}>{ok ? <Check size={15} /> : <Lock size={15} />}<span><b>{v.label}</b><small>{ok ? 'Open to you' : 'Kept with ' + (owner?.role || 'its office')}</small></span></li> })}
+        </ul></div>
+      </div>
     </section>
     <section className="card accesslog"><div className="accesshead"><h3>{admin && all ? 'Access log, every account' : 'Your sign in history'}</h3>{admin && <button className="button secondary" onClick={() => setAll(!all)}>{all ? 'Only mine' : 'Every account'}</button>}</div>
       {rows.length ? <ul>{rows.map((e, i) => <li key={e.t + '' + i} className={`k-${e.kind}`}><b>{KIND[e.kind]}</b><span>{all ? nameOf(e.who) + ' · ' : ''}{e.detail || ''}</span><time>{new Date(e.t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</time></li>)}</ul> : <p className="muted">Nothing recorded yet.</p>}
