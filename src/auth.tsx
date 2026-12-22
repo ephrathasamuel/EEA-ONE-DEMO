@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, KeyRound, Lock, LogOut, ShieldCheck, History, UserCheck, Timer, Building2, Check } from 'lucide-react'
 import { people, useDemo } from './state/store'
@@ -15,7 +15,7 @@ const idOfUser = (u: string) => Object.keys(ACCOUNTS).find(k => ACCOUNTS[k].user
 const SESSION = 'eea-one-session-v1', LOG = 'eea-one-access-v1', TRIES = 'eea-one-tries-v1'
 export const IDLE_MIN = 15, MAX_TRIES = 5, LOCK_SEC = 60
 type Session = { user: string; at: number; last: number; presenter?: string }
-export type AccessEvent = { t: number; who: string; kind: 'signin' | 'fail' | 'locked' | 'signout' | 'timeout' | 'switch' | 'blocked'; detail?: string }
+export type AccessEvent = { t: number; who: string; kind: 'signin' | 'fail' | 'locked' | 'signout' | 'timeout' | 'switch' | 'blocked' | 'rule'; detail?: string }
 
 const read = <T,>(k: string, d: T): T => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? d } catch { return d } }
 const write = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* storage full or blocked */ } }
@@ -33,7 +33,7 @@ export function currentSession(): Session | null {
 export function useSession() { const [s, set] = useState(currentSession); useEffect(() => { const f = () => set(currentSession()); window.addEventListener('eea-session', f); window.addEventListener('storage', f); return () => { window.removeEventListener('eea-session', f); window.removeEventListener('storage', f) } }, []); return s }
 export function signOut(kind: 'signout' | 'timeout' = 'signout') { const s = read<Session | null>(SESSION, null); localStorage.removeItem(SESSION); if (s) logAccess({ who: s.user, kind, detail: kind === 'timeout' ? `No activity for ${IDLE_MIN} minutes` : undefined }); ping() }
 export function touchSession() { const s = read<Session | null>(SESSION, null); if (s) write(SESSION, { ...s, last: Date.now() }) }
-/* Presenter mode: only the Executive Director's own sign in may switch roles for a demo. The session keeps
+/* Presenter mode: only the Chief Executive Officer's own sign in may switch roles for a demo. The session keeps
    who is presenting, so any other account can never become someone else. */
 const PRESENTERS = ['ed']
 export function canPresent() { const s = read<Session | null>(SESSION, null); return !!s && PRESENTERS.includes(s.presenter || s.user) }
@@ -67,18 +67,51 @@ const AREAS: Record<string, { label: string; who: string[]; owner: string }> = {
   '/operations': { label: 'Operations', owner: 'fah', who: ['ed', 'ea', 'fah', 'finance', 'it', 'store', 'driver', 'conf', 'iga'] },
   '/members': { label: 'Members', owner: 'partner', who: ['ed', 'ea', 'pres', 'vp', 'ec', 'partner', 'conf', 'it'] },
   '/overview': { label: 'Overview', owner: 'ed', who: ['ed', ...GOV, 'editor'] },
+  '/access': { label: 'Access control', owner: 'ed', who: ['ed'] },
 }
 /* The two areas each role reaches for most, used for the phone dock. */
 const HOME: Record<string, string[]> = { ed: ['/overview', '/finance'], pres: ['/overview', '/projects'], vp: ['/overview', '/projects'], ec: ['/overview', '/projects'], treas: ['/overview', '/finance'], editor: ['/research', '/insights'], ea: ['/letters', '/events'], research: ['/projects', '/desk'], coord: ['/projects', '/events'], trade: ['/projects', '/desk'], macro: ['/projects', '/desk'], gender: ['/projects', '/desk'], welfare: ['/projects', '/desk'], researcher: ['/desk', '/research'], researcher2: ['/desk', '/research'], researcher3: ['/desk', '/research'], conf: ['/events', '/members'], partner: ['/projects', '/events'], pub: ['/research', '/insights'], fah: ['/operations', '/finance'], finance: ['/finance', '/projects'], accountant: ['/finance', '/projects'], junior: ['/finance', '/projects'], cashier: ['/finance', '/search'], iga: ['/events', '/finance'], it: ['/operations', '/members'], store: ['/operations', '/search'], driver: ['/operations', '/events'] }
 export const homeAreas = (id: string) => (HOME[id] || ['/search', '/companion']).filter(p => canOpen(id, p))
 const areaOf = (path: string) => Object.keys(AREAS).find(a => path === a || path.startsWith(a + '/'))
-export function canOpen(user: string, path: string) { if (user === 'ed') return true; const a = areaOf(path); if (!a) return SHARED.some(s => path === s || path.startsWith(s + '/')) || path === '/'; return AREAS[a].who.includes(user) }
+/* ---------- Access rules: the CEO can give or take an area per person; everything else follows AREAS ---------- */
+type Rules = Record<string, { add: string[]; remove: string[] }>
+const RULES = 'eea-one-access-rules-v1'
+let rulesCache: Rules = read<Rules>(RULES, {})
+let rulesVer = 0
+const rulesBus = new EventTarget()
+function saveRules(r: Rules) { rulesCache = r; write(RULES, r); rulesVer++; rulesBus.dispatchEvent(new Event('change')) }
+if (typeof window !== 'undefined') window.addEventListener('storage', e => { if (e.key === RULES) { rulesCache = read<Rules>(RULES, {}); rulesVer++; rulesBus.dispatchEvent(new Event('change')) } })
+export const useAccessRules = () => useSyncExternalStore(f => { rulesBus.addEventListener('change', f); return () => rulesBus.removeEventListener('change', f) }, () => rulesVer)
+export const EDITABLE_AREAS = () => Object.entries(AREAS).filter(([k]) => k !== '/access').map(([k, v]) => ({ path: k, label: v.label, standard: v.who }))
+export const isStandard = (user: string, path: string) => AREAS[path]?.who.includes(user) ?? false
+export const changedFor = (user: string) => Object.entries(rulesCache).filter(([, r]) => r.add.includes(user) || r.remove.includes(user)).map(([k]) => k)
+export function setAccess(by: string, user: string, path: string, on: boolean) {
+  if (by !== 'ed' || user === 'ed' || !AREAS[path] || path === '/access') return
+  const r: Rules = JSON.parse(JSON.stringify(rulesCache)); const x = r[path] || { add: [], remove: [] }
+  x.add = x.add.filter(u => u !== user); x.remove = x.remove.filter(u => u !== user)
+  const std = AREAS[path].who.includes(user)
+  if (on && !std) x.add.push(user); if (!on && std) x.remove.push(user)
+  r[path] = x; saveRules(r)
+  logAccess({ who: by, kind: 'rule', detail: `${on ? 'Gave' : 'Removed'} ${AREAS[path].label} ${on ? 'to' : 'from'} ${nameOf(user)}` })
+}
+export function resetAccess(by: string, user?: string) {
+  if (by !== 'ed') return
+  if (!user) { saveRules({}); logAccess({ who: by, kind: 'rule', detail: 'Reset every area to the standard roles' }); return }
+  const r: Rules = JSON.parse(JSON.stringify(rulesCache)); for (const k in r) { r[k].add = r[k].add.filter(u => u !== user); r[k].remove = r[k].remove.filter(u => u !== user) }
+  saveRules(r); logAccess({ who: by, kind: 'rule', detail: `Reset ${nameOf(user)} to the standard areas` })
+}
+export function canOpen(user: string, path: string) {
+  if (user === 'ed') return true
+  const a = areaOf(path); if (!a) return SHARED.some(s => path === s || path.startsWith(s + '/')) || path === '/'
+  const r = rulesCache[a]; if (r?.remove.includes(user)) return false; if (r?.add.includes(user)) return true
+  return AREAS[a].who.includes(user)
+}
 export const seesAccessLog = (user: string) => ['ed', 'it', 'pres'].includes(user)
 
 const LIMIT: Record<string, number> = { pres: 1000000, vp: 500000, treas: 500000, ed: 500000, fah: 250000, finance: 150000, research: 100000, partner: 100000, trade: 25000, macro: 25000, gender: 25000, welfare: 25000, coord: 10000, iga: 10000 }
 const DUTIES: Record<string, string[]> = {
   ed: ['Final approval on spending up to Br 500,000, partnerships and outgoing letters', 'Oversees every office; the only account that opens all areas', 'Reviews the access log with the IT Officer'],
-  ea: ['Registers incoming and outgoing letters', 'Prepares Executive Director and Executive Committee meetings'],
+  ea: ['Registers incoming and outgoing letters', 'Prepares Chief Executive Officer and Executive Committee meetings'],
   research: ['Approves research plans and budgets up to Br 100,000', 'Signs off evidence before anything is published'],
   coord: ['Tracks project milestones, fieldwork and deliverables'],
   editor: ['Leads peer review and the final decision for the Ethiopian Journal of Economics'],
@@ -100,7 +133,7 @@ const AREA_ORDER = ['Executive Office', 'Governance', 'Research and Policy Analy
 export function Login() {
   const nav = useNavigate(); const loc = useLocation(); const { dispatch } = useDemo()
   const [user, setUser] = useState(''); const [pw, setPw] = useState(''); const [show, setShow] = useState(false)
-  const [err, setErr] = useState(''); const [busy, setBusy] = useState(false); const [list, setList] = useState(false); const [now, setNow] = useState(Date.now())
+  const [err, setErr] = useState(''); const [busy, setBusy] = useState(false); const [list, setList] = useState(true); const [now, setNow] = useState(Date.now())
   const from = (loc.state as { from?: string } | null)?.from
   const lastTimeout = accessLog()[0]?.kind === 'timeout'
   const tries = read<Record<string, { n: number; until?: number }>>(TRIES, {})
@@ -145,9 +178,9 @@ export function Login() {
         <label className="loginfield"><span>Password</span><span className="loginpw"><input type={show ? 'text' : 'password'} autoComplete="current-password" value={pw} onChange={e => { setPw(e.target.value); setErr('') }} /><button type="button" className="iconbutton" aria-label={show ? 'Hide password' : 'Show password'} onClick={() => setShow(!show)}>{show ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>
         {err && <p className="loginerr" role="alert">{err}</p>}
         <button className="button primary loginsubmit" disabled={busy || lockedNow > 0}>{lockedNow ? `Locked, ${lockedNow} s` : busy ? 'Checking…' : 'Sign in'}</button>
-        <div className="loginkey"><KeyRound size={16} /><span><b>Executive Director test login</b><small>Username <code>{usernameOf('ed')}</code> · Password <code>{demoPassword('ed')}</code></small></span><button type="button" className="button secondary" onClick={() => fill('ed')}>Fill in</button></div>
-        <button type="button" className="loginlistbtn" aria-expanded={list} onClick={() => setList(!list)}>{list ? 'Hide' : 'Show'} all 28 demo accounts</button>
-        {list && <div className="loginlist">{AREA_ORDER.map(a => <div key={a}><p>{a}</p>{people.filter(p => p.area === a).map(p => <button type="button" key={p.id} onClick={() => fill(p.id)}><span><b>{p.name}</b><small>{p.role}</small></span><code>{usernameOf(p.id)}</code><code>{demoPassword(p.id)}</code></button>)}</div>)}</div>}
+        <div className="loginkey"><KeyRound size={16} /><span><b>Chief Executive Officer test login</b><small>Username <code>{usernameOf('ed')}</code> · Password <code>{demoPassword('ed')}</code></small></span><button type="button" className="button secondary" onClick={() => fill('ed')}>Fill in</button></div>
+        <button type="button" className="loginlistbtn" aria-expanded={list} onClick={() => setList(!list)}>{list ? 'Hide the demo logins' : 'Show demo logins for every role, by department'}</button>
+        {list && <div className="loginlist"><div className="loginlisthead"><b>Demo logins by department</b><small>Tap a person to fill in their username and password</small></div>{AREA_ORDER.map(a => <div key={a}><p>{a}</p>{people.filter(p => p.area === a).map(p => <button type="button" key={p.id} onClick={() => fill(p.id)}><span><b>{p.name}</b><small>{p.role}</small></span><code>{usernameOf(p.id)}</code><code>{demoPassword(p.id)}</code></button>)}</div>)}</div>}
         <details className="loginreal"><summary>What is real in this demo</summary><ul>
           <li><b>Simulated:</b> people, requests, budgets and projects are demo data. Accounts, sessions and the access log are kept on this device only.</li>
           <li><b>Live:</b> the Research desk searches OpenAlex, Crossref, DOAJ and Europe PMC on the open web.</li>
@@ -168,7 +201,7 @@ export function NoAccess({ path, user }: { path: string; user: string }) {
 }
 
 /* ---------- Access card for the Me page ---------- */
-const KIND: Record<AccessEvent['kind'], string> = { signin: 'Signed in', fail: 'Wrong password', locked: 'Account locked', signout: 'Signed out', timeout: 'Signed out, idle', switch: 'Role switch', blocked: 'Blocked page' }
+const KIND: Record<AccessEvent['kind'], string> = { signin: 'Signed in', fail: 'Wrong password', locked: 'Account locked', signout: 'Signed out', timeout: 'Signed out, idle', switch: 'Role switch', blocked: 'Blocked page', rule: 'Access changed' }
 export function AccessPanel({ user }: { user: string }) {
   const nav = useNavigate(); const [log, setLog] = useState(accessLog); const [all, setAll] = useState(false)
   useEffect(() => { const f = () => setLog(accessLog()); window.addEventListener('eea-access', f); return () => window.removeEventListener('eea-access', f) }, [])
