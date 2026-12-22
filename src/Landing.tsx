@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 /* Sections reveal once as they scroll into view. Content stays visible without JavaScript or with
    reduced motion: the hidden starting state only applies after html gets the reveal-ready class. */
-const REVEAL = '.lshelftitle,.lherovisual>.fshelf,.lherovisual>.lfloat,.lstats>*,.lfeature,.lhead,.lreel,.peoplestrip>figure,.lcta>*,.sig,.lroute'
+const REVEAL = '.lshelftitle,.lherovisual>.gzim,.lherovisual>.lfloat,.lstats>*,.lfeature,.lhead,.lreel,.peoplestrip>figure,.lcta>*,.sig,.lroute'
 function useScrollReveal() {
   useEffect(() => {
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
@@ -24,7 +24,7 @@ import photoPartnership from './assets/photo-partnership.jpg'
 import photoSigning from './assets/photo-signing.jpg'
 import photoForum from './assets/photo-forum.jpg'
 import photoTraining from './assets/photo-training.jpg'
-import { FrameShelf } from './FrameShelf'
+import { GeezImprint } from './GeezImprint'
 import requestRoute from './assets/request-route.svg'
 import { BackdropMotion } from './Motion'
 import { ThemeToggle } from './App'
@@ -77,10 +77,13 @@ export function Landing() {
         </div>
         <div className="lherovisual">
           <div className="lshelftitle"><span>Accomplishments</span><small>Reports, recognitions and milestones of the association</small></div>
-          <FrameShelf variant="hero" label="Accomplishments of the association" hold={3400} frames={[
-            { src: coverOutlook, alt: 'Ethiopia’s Macroeconomic Performance and Outlook report cover', caption: 'Reports on the Ethiopian economy', kind: 'cover' },
-            { src: coverQmu, alt: 'Quarterly Macroeconomic Update cover', caption: 'Quarterly Macroeconomic Update', kind: 'cover' },
-            { src: photoForum, alt: 'Evidence use for Policy Making forum poster', caption: 'Evidence use for Policy Making forum', kind: 'cover' },
+          <GeezImprint items={[
+            { src: coverOutlook, alt: 'Ethiopia’s Macroeconomic Performance and Outlook report cover', caption: 'Ethiopia’s Macroeconomic Performance and Outlook', kind: 'Report' },
+            { src: coverQmu, alt: 'Quarterly Macroeconomic Update cover', caption: 'Quarterly Macroeconomic Update', kind: 'Report' },
+            { src: photoForum, alt: 'Evidence use for Policy Making forum poster', caption: 'Evidence use for Policy Making forum', kind: 'Forum' },
+            { src: photoPartnership, alt: 'EEA and Debre Markos University partnership signing', caption: 'Partnership with Debre Markos University', kind: 'Partnership' },
+            { src: photoSigning, alt: 'Officials at an EEA partnership signing', caption: 'Research partnership signing', kind: 'Partnership' },
+            { src: photoTraining, alt: 'An EEA training session', caption: 'Training and capacity building', kind: 'Training' },
           ]} />
           <div className="lfloat card1">
             <span className="eyebrow">Needs you now</span>

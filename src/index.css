@@ -5214,3 +5214,51 @@ html.reveal-ready .peoplestrip>figure.rv img{transform:scale(1.035);transition:t
 html.reveal-ready .peoplestrip>figure.rv.in img{transform:none}
 @media(prefers-reduced-motion:reduce){html.reveal-ready .rv,html.reveal-ready .rv img{opacity:1!important;transform:none!important;transition:none!important}}
 html.reveal-ready .lfloat.rv:not(.in) *{animation-play-state:paused!important}
+
+/* Accomplishments as Ge'ez type: numbered sorts in a tray, the chosen record printed below */
+.gzim{grid-column:1/-1;position:relative;border:1px solid var(--border);border-radius:24px;padding:18px;background:radial-gradient(120% 80% at 50% 0%,rgba(54,184,234,.08),transparent 60%),var(--surface);box-shadow:0 24px 50px -30px rgba(var(--shade),var(--shade-a))}
+.gztray{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:8px;border-radius:16px;background:rgba(var(--shade),.18);box-shadow:inset 0 1px 3px rgba(var(--shade),.35),inset 0 0 0 1px var(--border)}
+.gzsort{appearance:none;border:1px solid var(--border-bright);border-radius:10px;background:linear-gradient(180deg,var(--surface-strong),var(--surface));box-shadow:inset 0 -4px 0 rgba(var(--shade),.25),inset 0 1px 0 rgba(255,255,255,.05);aspect-ratio:4/5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;color:var(--secondary);transition:background .35s var(--ease),border-color .35s var(--ease),transform .35s var(--ease)}
+.gzsort em{font-style:normal;font-size:clamp(24px,2.6vw,34px);line-height:1;font-family:"Noto Sans Ethiopic","Nyala","Ebrima",serif;color:transparent;-webkit-text-stroke:1.1px var(--sky-text);transition:color .35s var(--ease)}
+.gzsort small{font-size:10px;letter-spacing:.08em;color:var(--tertiary)}
+.gzsort:hover{border-color:rgba(54,184,234,.45)}
+.gzsort:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+.gzsort[aria-selected=true]{border-color:rgba(229,165,71,.7);background:linear-gradient(180deg,rgba(229,165,71,.2),rgba(229,165,71,.06));animation:gzpress .5s var(--ease)}
+.gzsort[aria-selected=true] em{color:var(--amber);-webkit-text-stroke:0}
+.gzsort[aria-selected=true] small{color:var(--amber)}
+@keyframes gzpress{40%{transform:translateY(4px) scale(.94)}}
+.gzprint{margin-top:14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:center;min-height:226px;padding:16px 18px;border-radius:16px;border:1px solid var(--border);background:linear-gradient(160deg,var(--surface-strong),var(--surface));animation:gzink .7s .12s var(--ease) both}
+@keyframes gzink{from{opacity:0;filter:blur(5px);transform:scale(.98)}}
+.gzbig{font-family:"Noto Sans Ethiopic","Nyala","Ebrima",serif;font-size:76px;line-height:1;color:var(--amber);text-shadow:0 1px 0 rgba(255,255,255,.08),0 -1px 0 rgba(var(--shade),.4)}
+.gztext small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--sky-text);font-weight:600}
+.gztext b{display:block;margin-top:6px;font-family:Poppins,inherit;font-size:19px;line-height:1.3;color:var(--text)}
+.gzprint img{display:block;width:auto;height:auto;max-width:min(204px,100%);max-height:190px;border-radius:10px;border:1px solid var(--border-bright);box-shadow:0 14px 28px -16px rgba(var(--shade),.7);justify-self:end}
+@media (max-width:760px){
+  .gzim{padding:14px;border-radius:20px}
+  .gztray{gap:6px;padding:6px}
+  .gzsort em{font-size:26px}
+  .gzprint{grid-template-columns:auto 1fr;grid-template-rows:auto 216px;gap:12px 14px;min-height:0;padding:14px}
+  .gzbig{font-size:56px}
+  .gztext b{font-size:17px}
+  .gzprint img{grid-column:1/-1;justify-self:center;align-self:center;max-width:100%;max-height:216px}
+}
+@media (max-width:1000px){.lherovisual>.gzim{order:6;align-self:stretch;width:100%;margin:0}}
+@media (prefers-reduced-motion:reduce){.gzsort,.gzprint{animation:none!important;transition:none!important}}
+
+/* The request map is always a dark panel, so its copy stays light in both themes */
+.lreelcopy h2,.lreelcopy .lstep span{color:#e8f1f8}
+html[data-theme=light] .lreel{box-shadow:0 24px 50px -28px rgba(13,43,71,.45)}
+/* Phones: the map gets its own band above the copy, so the moving route is seen */
+@media(max-width:760px){
+  .lreel{flex-direction:column;align-items:stretch;min-height:0;background:#07111f}
+  .lreel .lreelmap{position:relative;inset:auto;height:250px}
+  .lreel .lreelmap img{height:100%!important;object-position:100% 50%!important}
+  .lreel .lreelmap+.lreelshade{inset:auto;left:0;right:0;top:170px;height:80px;background:linear-gradient(180deg,rgba(7,17,31,0),#07111f)}
+  .lreelcopy{padding:8px 24px 28px}
+}
+
+/* phone dock: plain labels (no pill or tap box) and New looks like every other item */
+.dock .dockitem{-webkit-tap-highlight-color:transparent;outline:none}
+.dock .docklabel,html[data-theme=light] .dock .docklabel{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+.dock .dockplus:not(.active){background:transparent;color:var(--secondary)}
+.dock .dockplus:not(.active):hover{background:rgba(var(--ink),.05);color:var(--text)}
