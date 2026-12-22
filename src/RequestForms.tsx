@@ -31,7 +31,7 @@ const projectsList = ['Macroeconomic Shock Resilience', 'Health System Strengthe
 export const schemas: Record<string, RequestSchema> = {
   'Ask for travel money': {
     title: 'Ask for travel money', type: 'Travel', intro: 'A travel advance for field work or a meeting outside Addis Ababa.',
-    route: ['macro', 'finance', 'cashier', 'accountant'], routeNote: 'Project travel under Br 50,000 goes to your team leader first, then finance pays and the project accountant settles it.',
+    route: ['macro', 'finance', 'cashier', 'accountant'], routeNote: 'Under Br 50,000 your team leader approves first; Br 50,000 or more goes to the research director first. Then the finance head approves, the cashier pays and the project accountant settles it.',
     amountKey: 'amount', projectKey: 'project',
     sections: [
       { title: 'Trip', fields: [
