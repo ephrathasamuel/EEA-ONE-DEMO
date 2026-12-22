@@ -5053,3 +5053,21 @@ html[data-theme=light] .ddlate{color:#b42318}
 @media(max-width:900px){.ddkpis{grid-template-columns:1fr 1fr}.ddgrid{grid-template-columns:1fr}}
 @media(max-width:760px){.ddlist li{flex-direction:column;align-items:stretch}.ddacts{justify-content:flex-end}.ddpipe{grid-template-columns:repeat(3,minmax(0,1fr))}.ddkpi b{font-size:24px}}
 .ddgrid{align-items:start}
+/* request reel: generated route map instead of a photo */
+.lreelmap img{width:100%;height:100%;object-fit:cover;object-position:70% 50%;display:block}
+.lreelmap+.lreelshade{background:linear-gradient(90deg,rgba(5,13,24,.92) 0%,rgba(5,13,24,.62) 42%,rgba(5,13,24,0) 72%)}
+@media(max-width:760px){.lreelmap img{object-position:78% 40%}.lreelmap+.lreelshade{background:linear-gradient(0deg,rgba(5,13,24,.95) 0%,rgba(5,13,24,.7) 50%,rgba(5,13,24,.1) 100%)}}
+/* research tools rail: scrollbar in the app's style */
+.ctoolrail{padding:8px 4px 16px;scroll-padding-inline:4px;scrollbar-width:thin;scrollbar-color:rgba(54,184,234,.5) rgba(var(--ink),.06)}
+.ctoolrail::-webkit-scrollbar{height:8px}
+.ctoolrail::-webkit-scrollbar-track{background:rgba(var(--ink),.06);border-radius:99px;margin:0 6px}
+.ctoolrail::-webkit-scrollbar-thumb{background:rgba(54,184,234,.45);border-radius:99px}
+.ctoolrail::-webkit-scrollbar-thumb:hover{background:rgba(54,184,234,.7)}
+@media(hover:none){.ctoolrail{scrollbar-width:none}.ctoolrail::-webkit-scrollbar{display:none}}
+/* every cover shares the real covers 7:10 shape, so cards line up and photos fill the frame */
+.pcover,.pcover.img{aspect-ratio:7/10!important;height:auto}
+.pcover.img{background:transparent!important;display:block}
+.pcover.img img{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center top}
+.ctoolrail{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
+a.card.cpub{align-items:start}
+a.card.cpub .pcover{align-self:start;width:86px}

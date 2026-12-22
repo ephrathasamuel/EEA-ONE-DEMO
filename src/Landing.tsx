@@ -9,6 +9,7 @@ import photoSigning from './assets/photo-signing.jpg'
 import photoForum from './assets/photo-forum.jpg'
 import photoTraining from './assets/photo-training.jpg'
 import { FrameShelf } from './FrameShelf'
+import requestRoute from './assets/request-route.svg'
 import { BackdropMotion } from './Motion'
 import { ThemeToggle } from './App'
 
@@ -90,7 +91,7 @@ export function Landing() {
       </section>
 
       <section className="lreel" aria-label="How a request moves">
-        <div className="lreelphoto kenburns slow"><img src={photoPartnership} alt="EEA and Debre Markos University partnership signing" /></div>
+        <div className="lreelphoto lreelmap"><img src={requestRoute} alt="" /></div>
         <div className="lreelshade" />
         <div className="lreelcopy">
           <span className="eyebrow">Watch a request move</span>
