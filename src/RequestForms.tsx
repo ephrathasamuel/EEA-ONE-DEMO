@@ -90,7 +90,7 @@ export const schemas: Record<string, RequestSchema> = {
         { key: 'to', label: 'Last day', kind: 'date', half: true, required: true },
       ] },
       { title: 'Handover', fields: [
-        { key: 'cover', label: 'Who covers your work?', kind: 'text', placeholder: 'Hana Tesfaye', required: true },
+        { key: 'cover', label: 'Who covers your work?', kind: 'text', placeholder: 'Demeirew Getachew', required: true },
         { key: 'note', label: 'Handover notes', kind: 'textarea', placeholder: 'Survey data cleaning continues, files are in the shared drive.' },
       ] },
     ],
@@ -117,7 +117,7 @@ export const schemas: Record<string, RequestSchema> = {
       { title: 'Publication', fields: [
         { key: 'series', label: 'Series', kind: 'chips', options: ['QMU', 'State of the Economy', 'Outlook', 'Policy brief', 'Journal article'], required: true },
         { key: 'title', label: 'Title', kind: 'text', placeholder: 'Food prices and household welfare', required: true },
-        { key: 'authors', label: 'Authors', kind: 'text', placeholder: 'Biruk Desta, Selamawit Abebe', half: true, required: true },
+        { key: 'authors', label: 'Authors', kind: 'text', placeholder: 'Dr. Naser Yenus, Selamawit Abebe', half: true, required: true },
         { key: 'ready', label: 'Draft ready on', kind: 'date', half: true },
       ] },
       { title: 'Abstract', fields: [{ key: 'abstract', label: 'Abstract', kind: 'textarea', placeholder: 'Who is hit hardest when staple prices rise, and what helps.', required: true }] },
