@@ -15,7 +15,7 @@ export function AccessControl() {
   const areas = EDITABLE_AREAS(); const changed = changedFor(sel)
   const say = (m: string) => window.dispatchEvent(new CustomEvent('eea-toast', { detail: m }))
   return <div className="page accesspage">
-    <div className="pagehead"><div><span className="eyebrow">Chief Executive Officer only</span><h1>Access control</h1><p>Choose who sees which area. Changes apply at once and are written to the access log. Approvals and payments still follow each request's route, so opening an area never lets anyone approve or pay outside their step.</p></div></div>
+    <div className="pagehead"><div><span className="eyebrow">Executive Director only</span><h1>Access control</h1><p>Choose who sees which area. Changes apply at once and are written to the access log. Approvals and payments still follow each request's route, so opening an area never lets anyone approve or pay outside their step.</p></div></div>
     <div className="acgrid">
       <aside className="acpeople card">
         <label className="acsearch"><Search size={15} /><input value={q} onChange={e => setQ(e.target.value)} placeholder="Find a person or title" aria-label="Find a person or title" /></label>
@@ -30,7 +30,7 @@ export function AccessControl() {
           <span><b>{a.label}</b><small>{diff ? (on ? 'Given by you' : 'Removed by you') : std ? 'Standard for this role' : 'Not part of this role'}</small></span>
           <button type="button" role="switch" aria-checked={on} aria-label={`${a.label} for ${person.name}`} className={'acswitch' + (on ? ' on' : '')} onClick={() => { setAccess(me, sel, a.path, !on); say(`${a.label} ${!on ? 'opened for' : 'closed for'} ${person.name}`) }}><i /></button>
         </li> })}</ul>
-        <div className="acfoot"><small>Changed areas show in gold. Only the Chief Executive Officer sees this page.</small><button type="button" className="textlink" onClick={() => { resetAccess(me); say('Every area is back to the standard roles') }}>Reset everyone</button></div>
+        <div className="acfoot"><small>Changed areas show in gold. Only the Executive Director sees this page.</small><button type="button" className="textlink" onClick={() => { resetAccess(me); say('Every area is back to the standard roles') }}>Reset everyone</button></div>
       </section>
     </div>
   </div>

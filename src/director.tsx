@@ -3,7 +3,7 @@ import { AlertTriangle, Check, CalendarDays, FileDown, BookOpen, Activity, Inbox
 import { useDemo, people, isOpenFor, canSeeRequest } from './state/store'
 import type { Request } from './state/store'
 
-/* The Chief Executive Officer's desk: decisions first, then exceptions, each linked to its record.
+/* The Executive Director's desk: decisions first, then exceptions, each linked to its record.
    Every figure here is demo data and is labelled as such. */
 
 export type Project = readonly [string, string, string, string, number, number] // id, name, funder, period, budget, spent
@@ -24,10 +24,10 @@ function timeElapsed(period: string) {
 const PIPE_STAGES = ['Submitted', 'Editorial screening', 'Peer review', 'Editor decision', 'Published'] as const
 const PIPELINE: { title: string; author: string; stage: typeof PIPE_STAGES[number]; since: number; limit: number }[] = [
   { title: 'Remittances and household resilience in Amhara', author: 'Selamawit Abebe', stage: 'Peer review', since: 38, limit: 30 },
-  { title: 'Parallel market premium after the float', author: 'Biruk Desta', stage: 'Editor decision', since: 6, limit: 14 },
+  { title: 'Parallel market premium after the float', author: 'Dr. Naser Yenus', stage: 'Editor decision', since: 6, limit: 14 },
   { title: 'Women owned enterprises and credit access', author: 'Rahel Tola', stage: 'Editorial screening', since: 4, limit: 10 },
   { title: 'Industrial park suppliers: a first survey', author: 'Nahom Sisay', stage: 'Submitted', since: 2, limit: 7 },
-  { title: 'Food prices and the urban safety net', author: 'Kalkidan Getachew', stage: 'Peer review', since: 12, limit: 30 },
+  { title: 'Food prices and the urban safety net', author: 'Dr. Molla Alemayehu', stage: 'Peer review', since: 12, limit: 30 },
   { title: 'Quarterly Macroeconomic Update, Q1 2026/27', author: 'Macroeconomy team', stage: 'Published', since: 20, limit: 0 },
 ]
 const EVENTS: { day: number; title: string; owner: string; kind: string }[] = [
