@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { AlertTriangle, Check, CalendarDays, FileDown, BookOpen, Activity, Inbox } from 'lucide-react'
-import { useDemo, people, isOpenFor } from './state/store'
+import { useDemo, people, isOpenFor, canSeeRequest } from './state/store'
 import type { Request } from './state/store'
 
 /* The Executive Director's desk: decisions first, then exceptions, each linked to its record.
@@ -49,7 +49,7 @@ export function DirectorDesk({ projects, onBrief }: { projects: readonly Project
   const inPipe = PIPELINE.filter(x => x.stage !== 'Published')
   const overdue = inPipe.filter(x => x.since > x.limit)
   const events = EVENTS.filter(e => e.day <= 10)
-  const activity = state.requests.slice().sort((a, b) => String(b.due).localeCompare(String(a.due))).slice(0, 5)
+  const activity = state.requests.filter(r => canSeeRequest(r, me)).slice().sort((a, b) => String(b.due).localeCompare(String(a.due))).slice(0, 5)
   const brief = () => onBrief([
     ['Section', 'Item', 'Detail'],
     ...mine.map(r => ['Decision due', r.title, (r.amount ? br(r.amount) + ' · ' : '') + nameOf(r.person)]),
