@@ -4861,3 +4861,85 @@ table.budget tr.total td{font-weight:700;border-bottom:0;font-size:15.5px}
 .researchai .aiflow{gap:14px}
 @media(min-width:761px){.assistantpage .askinput{background:var(--bg-deep);backdrop-filter:blur(14px)}}
 html[data-theme=light] .assistantpage .askinput{background:#fff}
+
+/* ---------- sign in ---------- */
+.loginpage{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:var(--bg-deep);color:var(--text)}
+.loginbrand{padding:56px clamp(28px,5vw,72px);display:flex;flex-direction:column;justify-content:center;gap:18px;background:radial-gradient(120% 80% at 0% 0%,rgba(54,184,234,.16),transparent 60%),rgba(var(--panel),.55);border-right:1px solid rgba(var(--ink),.08)}
+.loginlogo{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}
+.loginlogo img{width:46px;height:46px;object-fit:contain}
+.loginlogo b{display:block;font-size:18px}.loginlogo small{color:var(--secondary)}
+.loginbrand h1{font-size:clamp(28px,3.2vw,40px);line-height:1.15;margin:12px 0 0}
+.loginbrand>p{color:var(--secondary);max-width:52ch;line-height:1.6;margin:0}
+.loginpoints{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:14px}
+.loginpoints li{display:flex;gap:12px;align-items:flex-start}
+.loginpoints svg{flex:none;margin-top:2px;color:var(--sky-text)}
+.loginpoints b{display:block}.loginpoints small{color:var(--secondary);line-height:1.5}
+.loginbox{display:flex;align-items:center;justify-content:center;padding:40px 24px}
+.loginbox form{width:min(440px,100%);display:grid;gap:16px}
+.loginbox h2{margin:0;font-size:26px}
+.loginfield{display:grid;gap:7px}
+.loginfield>span:first-child{font-size:13px;font-weight:600;color:var(--secondary)}
+.loginfield input{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:12px;border:1px solid rgba(var(--ink),.16);background:rgba(var(--panel),.7);color:var(--text);font:inherit;font-size:15px}
+.loginfield input:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgba(54,184,234,.22)}
+.loginpw{position:relative;display:block}
+.loginpw input{padding-right:48px}
+.loginpw .iconbutton{position:absolute;right:6px;top:50%;transform:translateY(-50%)}
+.loginsubmit{width:100%;justify-content:center;padding:13px;font-size:15px}
+.loginsubmit:disabled{opacity:.6;cursor:not-allowed}
+.loginerr{margin:0;padding:10px 12px;border-radius:10px;background:rgba(229,72,77,.12);color:#f2a1a4;border:1px solid rgba(229,72,77,.3);font-size:14px}
+html[data-theme=light] .loginerr{color:#a1262b}
+.loginnote{margin:0;display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:10px;background:rgba(54,184,234,.1);color:var(--sky-text);font-size:14px}
+.loginkey{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;border:1px solid rgba(201,162,74,.35);background:rgba(201,162,74,.08)}
+.loginkey svg{flex:none;color:#c9a24a}
+.loginkey span{flex:1;min-width:0}.loginkey b{display:block;font-size:14px}.loginkey small{color:var(--secondary);font-size:13px}
+.loginkey code,.loginlist code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;padding:1px 6px;border-radius:6px;background:rgba(var(--ink),.08);color:var(--text)}
+.loginlistbtn{justify-self:start;background:none;border:0;padding:4px 0;color:var(--sky-text);font:inherit;font-weight:600;cursor:pointer}
+.loginlist{display:grid;gap:12px;max-height:340px;overflow:auto;padding-right:4px}
+.loginlist p{margin:0 0 6px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--secondary)}
+.loginlist button{width:100%;display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;text-align:left;padding:9px 10px;border-radius:10px;border:1px solid transparent;background:none;color:var(--text);font:inherit;cursor:pointer}
+.loginlist button:hover,.loginlist button:focus-visible{background:rgba(var(--ink),.06);border-color:rgba(var(--ink),.1)}
+.loginlist b{display:block;font-size:14px}.loginlist small{color:var(--secondary);font-size:12px}
+.loginfine{display:flex;gap:8px;align-items:center;margin:0;color:var(--secondary);font-size:12.5px}
+@media(max-width:860px){.loginpage{grid-template-columns:1fr}.loginbrand{padding:28px 20px 8px;border-right:0;background:none}.loginbrand h1{font-size:26px}.loginpoints{display:none}.loginbox{padding:12px 20px 40px;align-items:flex-start}.loginlist button{grid-template-columns:1fr auto}.loginlist button code:last-child{grid-column:1/-1;justify-self:start}}
+/* ---------- no access and access card ---------- */
+.noaccess{max-width:620px;margin:40px auto;padding:36px;text-align:center;display:grid;gap:12px;justify-items:center}
+.noaccess h1{margin:4px 0 0;font-size:24px}.noaccess p{margin:0;color:var(--secondary);line-height:1.6}
+.noaccessicon{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;background:rgba(201,162,74,.14);color:#c9a24a}
+.noaccessrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.accesscard{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.accesscard h3,.accesslog h3{margin:0 0 10px;font-size:15px}
+.accesscard ul{margin:0;padding-left:18px;display:grid;gap:6px;line-height:1.5}
+.accesslimit{margin:14px 0 0;font-weight:600;color:var(--sky-text)}
+.accesschips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
+.accesschips span{padding:5px 10px;border-radius:999px;font-size:12.5px;border:1px dashed rgba(var(--ink),.22);color:var(--secondary)}
+.accesschips span.on{border-style:solid;border-color:rgba(54,184,234,.4);background:rgba(54,184,234,.1);color:var(--sky-text)}
+.accesslog{margin-top:14px}
+.accesshead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
+.accesslog ul{list-style:none;margin:0;padding:0}
+.accesslog li{display:grid;grid-template-columns:150px 1fr auto;gap:12px;padding:9px 0;border-bottom:1px solid rgba(var(--ink),.07);font-size:14px}
+.accesslog li span{color:var(--secondary)}.accesslog time{color:var(--secondary);font-size:12.5px;white-space:nowrap}
+.accesslog li.k-fail b,.accesslog li.k-locked b,.accesslog li.k-blocked b{color:#e5a14a}
+.signoutbtn{margin-top:14px;display:inline-flex;gap:8px;align-items:center}
+.switchnote{margin:6px 0 0;font-size:13px;color:var(--secondary);max-width:42ch}
+@media(max-width:760px){.accesscard{grid-template-columns:1fr;gap:12px}.accesslog li{grid-template-columns:1fr auto}.accesslog li span{grid-column:1/-1;grid-row:2}}
+/* ---------- phone menu sheet ---------- */
+.phonesearch{width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;margin:4px 0 14px;border-radius:12px;border:1px solid rgba(var(--ink),.14);background:rgba(var(--ink),.04);color:var(--secondary);font:inherit;cursor:pointer}
+.phonegroup{margin-bottom:14px}
+.phonegroup>p{margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--secondary)}
+.phonegroup>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.phonelink{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;border-radius:12px;border:1px solid rgba(var(--ink),.08);background:rgba(var(--ink),.03);color:var(--text);text-decoration:none;font-size:12.5px;text-align:center}
+.phonelink.active{border-color:rgba(54,184,234,.45);background:rgba(54,184,234,.12);color:var(--sky-text)}
+.phonesignout{width:100%;justify-content:center;margin-top:4px}
+/* phone dock: tapping only highlights, nothing moves */
+@media(max-width:760px){
+  .dockitem,.dockitem:hover,.dockitem:active,.dockitem:focus,.dockitem:focus-visible{transform:none!important}
+  .dockitem .docklabel,.dockitem:hover .docklabel,.dockitem:focus-visible .docklabel,.dockitem:focus .docklabel{transform:none!important;left:auto;bottom:auto}
+  .dockitem{transition:background-color .12s,color .12s}
+  .noesc,.topsearch kbd,.palettefoot{display:none!important}
+}
+@media(min-width:761px){.paletteclose{display:none}}
+/* hero: title sits close under the header instead of centring against the tall shelf */
+.lhero{align-items:start;padding-top:clamp(24px,3.5vw,48px)}
+.lherocopy{padding-top:clamp(8px,3vw,44px)}
+@media(max-width:1000px){.lherocopy{padding-top:0}}
+.loginlogo img{width:auto;height:46px;padding:5px 10px;border-radius:12px;background:#fff;box-sizing:content-box}
