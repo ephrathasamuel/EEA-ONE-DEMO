@@ -1,33 +1,35 @@
-# Andinet
+# EEA One
 
-Andinet is a clickable ERP demo for the Ethiopian Economics Association. It presents requests as conversations and uses fictional people, budgets and project data.
+EEA One is a clickable prototype of a digital office and research platform for the Ethiopian Economics Association (EEA). It shows requests and approvals, finance, research, publications, members, events, letters and operations in one place, with each role seeing only the work that is theirs. It runs entirely in the browser: there is no server, and requests, budgets and projects are demo data.
 
-## Run the demo
+Live demo: https://eea-one-demo.vercel.app
 
-Install the project packages with `npm install`, then start the local app with `npm run dev`.
+## Run it locally
 
-## Ten minute demo
+```
+npm install
+npm run dev
+```
 
-1. Start on Today as Biruk Desta, Team Leader Macroeconomy. Open the Hawassa travel request and review its budget note.
-2. Approve the request. Use the persona switcher to choose Dawit Hailu, Finance Head, and open the same chat.
-3. Approve the Br 18,400 advance. Switch to Solomon Tefera, Cashier, and pay it from Finance.
-4. Switch to Abel Girma, Project Accountant, to show the settlement step.
-5. Return to Selamawit Abebe and open the car booking thread to show the matching vehicle request.
-6. Visit Projects and open Macro Outlook Survey 2027 to review its budget and team.
-7. Visit Research to show the household prices brief in editor review, then open the public portal to read its plain language summary.
-8. Open Insights to show reach and the review moderation queue.
-9. Visit Letters, Events and Operations to show the office workflows, then open Ask Andinet for a scripted answer.
-10. Open Me to switch language or calendar format, set a temporary cover person, or reset the demo.
+`npm run build` type checks and builds the app; `npx vitest run` runs the 38 unit tests.
 
-## Simulated features
+## Try it
 
-Approvals, payment, voice input, listening, file upload, public research questions and report sharing are visual demonstrations. Data is stored in this browser only. There is no backend, actual payment, recorded audio, legal signature or public submission.
+1. Open the demo and choose **Open the office**. The sign in page lists a login for each of the 28 roles, grouped by unit; tap one to fill it in.
+2. Sign in as **Dr. Naser Yenus** (Team Leader Macroeconomy) and open the Hawassa travel request. Approve it, send it back or reject it with a reason.
+3. Sign in as the **Cashier**, **Driver**, **Editor in Chief** or a **board member** to see how each role's desk on Today differs.
+4. Sign in as **Prof. Mengistu Ketema** (Executive Director) to see the control tower and the Access control page, where areas can be opened or closed per person.
+5. Sign in as a researcher and try the **Research desk**, which searches OpenAlex, Crossref, DOAJ and Europe PMC live.
 
-## Questions for EEA
+## Where the data comes from
 
-1. Which roles can approve each request type and amount?
-2. What per diem amounts and travel rules should the system use?
-3. What letter numbering format should be configured?
-4. What paid tier and payment method should the public research companion use?
-5. Who reviews public comments, and what moderation policy applies?
-6. Should English or Amharic be the default language, and which calendar should be the default?
+- **Live:** Research desk searches (OpenAlex, Crossref, DOAJ, Europe PMC).
+- **From EEA's public pages:** names and titles from eea-et.org/eea-team, the four units, membership fees, logo, photos and report covers. Five accounts with no named person on that page are labelled demo stand ins.
+- **Demo data:** requests, chats, budgets, projects, letters, events, members list, desk items and the Research Companion's sample publications.
+
+## Limits of the prototype
+
+- Data is saved in the browser only; there is no server or shared database.
+- Demo passwords are kept in the code because the sign in page lists them.
+- Approval limits are shown but not enforced; "I'm away" cover is recorded but does not reroute requests.
+- Payments, signatures, file uploads and voice input are visual only.
