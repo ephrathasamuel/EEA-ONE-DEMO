@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { Globe, ArrowLeft, BarChart3, BookOpen, Check, ChevronRight, Copy, Database, Download, ExternalLink, FileText, Mic, Plus, Printer, Quote, ListChecks, Search, Send, Share2, Sparkles, Upload, X } from 'lucide-react'
+import { Library, ClipboardList, History, FileSearch, GitBranch, Calculator, Globe, ArrowLeft, BarChart3, BookOpen, Check, ChevronRight, Copy, Database, Download, ExternalLink, FileText, Mic, Plus, Printer, Quote, ListChecks, Search, Send, Share2, Sparkles, Upload, X } from 'lucide-react'
 import { isOpenFor, useDemo } from './state/store'
 import { Badge, Card, PageHead, SectionTitle, Sheet, downloadCSV, toast } from './App'
 import { UiSelect } from './UiSelect'
@@ -74,6 +74,21 @@ export function Companion() {
       {[[fmt(PUBLICATIONS.reduce((s, p) => s + p.impact.reads, 0)), T('reads this year', 'በዚህ ዓመት ንባቦች')], [fmt(PUBLICATIONS.reduce((s, p) => s + p.impact.downloads, 0)), T('downloads', 'ውርዶች')], [String(PUBLICATIONS.reduce((s, p) => s + p.impact.citations, 0)), T('citations tracked', 'የተመዘገቡ ጥቅሶች')], [String(PUBLICATIONS.length), T('publications in the demo corpus', 'በማሳያው ውስጥ ያሉ ኅትመቶች')]].map(([v, l]) => <div key={l}><b>{v}</b><span>{l}</span></div>)}
       <small>{T('Demo figures', 'የማሳያ አሃዞች')}</small>
     </div>
+
+    <section className="ctools" aria-labelledby="ctools-title">
+      <div className="ctoolshead"><div><span className="eyebrow">{T('More tools on EEA One', 'ተጨማሪ መሣሪያዎች')}</span><h2 id="ctools-title">{T('Research tools', 'የጥናት መሣሪያዎች')}</h2><p>{T('Everything a researcher needs, from the first question to the policy brief. Swipe or scroll to see them all.', 'ከመጀመሪያው ጥያቄ እስከ የፖሊሲ ማስታወሻ ድረስ።')}</p></div><Link className="button secondary small" to="/desk"><Library size={15} />{T('Open the Research desk', 'የጥናት ዴስክ ክፈት')}</Link></div>
+      <div className="ctoolrail">{([
+        ['/ask', Sparkles, T('Research assistant', 'የጥናት ረዳት'), T('Ask in English or Amharic. Answers quote EEA pages and say when they cannot answer.', 'በእንግሊዝኛ ወይም በአማርኛ ይጠይቁ።')],
+        ['/desk?tab=find', Globe, T('Find research worldwide', 'የዓለም ጥናቶችን ፈልግ'), T('Live search of 250 million papers, EEA work first, with free copies and status labels.', 'የ250 ሚሊዮን ጥናቶች ቀጥታ ፍለጋ።')],
+        ['/desk?tab=find&q=fertilizer%20adoption', GitBranch, T('Citation trails', 'የጥቅስ ዱካ'), T('Follow who a paper cites and who cites it, as deep as you need.', 'አንድ ጥናት የጠቀሳቸውንና የጠቀሱትን ይከተሉ።')],
+        ['/desk?tab=table', ClipboardList, T('Evidence table', 'የማስረጃ ሰንጠረዥ'), T('Record setting, data, method and finding for each study, then compare and export.', 'እያንዳንዱን ጥናት ይመዝግቡ፣ ያወዳድሩ።')],
+        ['/desk?tab=log', History, T('Search log and alerts', 'የፍለጋ መዝገብና ማሳወቂያ'), T('Every search recorded so it can be repeated. Save a search and check it for new papers.', 'እያንዳንዱ ፍለጋ ይመዘገባል።')],
+        ['/desk?tab=workflow', ListChecks, T('Senior workflow', 'የልምድ ባለሙያ ሂደት'), T('Ten steps from question to replication, with the common mistake at each step.', 'ከጥያቄ እስከ ድግግሞሽ አሥር ደረጃዎች።')],
+        ['/desk?tab=library', Library, T('Source library', 'የምንጮች ቤተ መጻሕፍት'), T('81 checked sources in 14 stages: paywall access, funding, ethics, journals, policy.', '81 ምንጮች በ14 ደረጃዎች።')],
+        ['/desk?tab=data', Database, T('Ethiopia data finder', 'የኢትዮጵያ መረጃ ፈላጊ'), T('19 datasets with level, years, access route and the trap to watch for.', '19 የመረጃ ስብስቦች።')],
+        ['/desk?tab=plan', Calculator, T('Project plan', 'የፕሮጀክት ዕቅድ'), T('Data management checklist, data access agreement and a fieldwork budget in birr.', 'የመረጃ አያያዝ፣ የመረጃ ስምምነትና በጀት።')],
+      ] as [string, React.ElementType, string, string][]).map(([to, Icon, name, line], k) => <Link key={to} to={to} className="ctool" style={{ animationDelay: `${k * 60}ms` }}><span className="ctoolicon"><Icon size={20} /></span><b>{name}</b><p>{line}</p><span className="ctoolgo">{T('Open', 'ክፈት')} <ChevronRight size={14} /></span></Link>)}</div>
+    </section>
 
     <SectionTitle>{T('Featured report', 'ተለይቶ የቀረበ ሪፖርት')}</SectionTitle>
     <Card className="cfeature">

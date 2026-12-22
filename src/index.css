@@ -4786,3 +4786,19 @@ table.budget tr.total td{font-weight:700;border-bottom:0;font-size:15.5px}
 
 /* people: one shared height; wide photos lose only edge space, the signing photo loses the table banner */
 .peoplestrip img{aspect-ratio:1.8;height:auto;object-fit:cover}
+
+/* companion: research tools rail */
+.ctools{margin:8px 0 28px}
+.ctoolshead{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+.ctoolshead h2{margin:2px 0 4px;font-size:22px}
+.ctoolshead p{margin:0;color:var(--secondary);max-width:640px}
+.ctoolrail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(230px,260px);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 12px;scrollbar-width:thin}
+.ctool{scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--surface);transition:transform .2s var(--ease),border-color .2s;animation:ctoolin .5s var(--ease) both}
+.ctool:hover,.ctool:focus-visible{transform:translateY(-3px);border-color:rgba(54,184,234,.5)}
+.ctool b{font-size:15px}
+.ctool p{margin:0;font-size:13px;line-height:1.5;color:var(--secondary)}
+.ctoolicon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:rgba(54,184,234,.14);color:var(--sky-text)}
+.ctoolgo{margin-top:auto;display:inline-flex;align-items:center;gap:3px;color:var(--sky-text);font-weight:600;font-size:13px}
+@keyframes ctoolin{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ctool{animation:none}}
+@media (max-width:760px){.ctoolrail{grid-auto-columns:78%}}
