@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Eye, EyeOff, KeyRound, Lock, LogOut, ShieldCheck, History, UserCheck, Timer, Building2 } from 'lucide-react'
 import { people, useDemo } from './state/store'
-import eeaLogo from './assets/eea-logo-clear.png'
+import { Logo } from './Logo'
 
 /* Demo accounts. Each person has their own username and password. Only a salted SHA 256
    fingerprint of each password is kept in the code; the demo list on the sign in page shows the
@@ -105,7 +105,7 @@ export function Login() {
   const lockedNow = lockLeft(user.trim().toLowerCase())
   return <div className="loginpage">
     <section className="loginbrand">
-      <Link to="/" className="loginlogo"><img src={eeaLogo} alt="" /><span><b>EEA One</b><small>Ethiopian Economics Association</small></span></Link>
+      <Link to="/" className="loginlogo"><Logo alt="" /><span><b>EEA One</b><small>Ethiopian Economics Association</small></span></Link>
       <h1>Sign in to your office</h1>
       <p>Every person has their own account. You see your own work, your own approvals and only the areas your role is allowed to open.</p>
       <ul className="loginpoints">

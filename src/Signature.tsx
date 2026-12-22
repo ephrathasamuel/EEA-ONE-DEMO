@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-/* Two candidate signature pieces for the space under the hero buttons. Both draw once, then rest. */
+/* The signature piece under the hero buttons. It draws once, then rests. */
 
 // 1. Ledger line to highland ridge: a ledger rule draws in, then rises into the highlands.
 const RIDGE = 'M8 196 L70 196 C96 196 104 170 126 150 C146 132 160 142 176 120 C192 98 204 70 228 62 C250 55 262 84 282 92 C300 99 312 78 334 70 C356 62 372 40 396 36 C420 33 432 66 452 86 C470 104 490 118 512 150 C526 170 538 196 552 196'
@@ -30,39 +30,5 @@ export function HighlandRidge() {
       </g>)}
     </svg>
     <figcaption>Three decades of economic research, drawn as the highlands it studies. <span>Demo figures</span></figcaption>
-  </figure>
-}
-
-// 2. Citations growing like roots from a paper.
-const PAPER = { x: 210, y: 6, w: 140, h: 40 }
-const ROOTS: { to: [number, number]; via: [number, number, number, number]; label: string; kids: [number, number][] }[] = [
-  { to: [60, 150], via: [250, 90, 90, 80], label: 'Prices', kids: [[30, 190], [92, 196]] },
-  { to: [175, 176], via: [262, 100, 170, 120], label: 'Jobs', kids: [[150, 210], [205, 212]] },
-  { to: [300, 190], via: [282, 100, 300, 140], label: 'Debt', kids: [[280, 214], [326, 214]] },
-  { to: [420, 168], via: [300, 92, 410, 110], label: 'Productivity', kids: [[396, 206], [450, 204]] },
-  { to: [520, 120], via: [316, 80, 500, 70], label: 'Food security', kids: [[540, 160], [496, 166]] },
-]
-export function CitationRoots() {
-  const [on, setOn] = useState(-1)
-  const sx = PAPER.x + PAPER.w / 2, sy = PAPER.y + PAPER.h
-  return <figure className="sig sigroots" aria-label="An EEA paper whose citations grow like roots into prices, jobs, debt, productivity and food security">
-    <svg viewBox="0 0 560 220" role="img" aria-hidden="true">
-      {ROOTS.map((r, i) => {
-        const d = `M${sx} ${sy} C${r.via[0]} ${r.via[1]} ${r.via[2]} ${r.via[3]} ${r.to[0]} ${r.to[1]}`
-        return <g key={r.label} className={'root' + (on === i ? ' on' : '') + (on >= 0 && on !== i ? ' dim' : '')} onPointerEnter={() => setOn(i)} onPointerLeave={() => setOn(-1)}>
-          <path className="rmain" d={d} pathLength={1} style={{ animationDelay: `${0.5 + i * 0.18}s` }} />
-          {r.kids.map(([kx, ky], k) => <path key={k} className="rkid" d={`M${r.to[0]} ${r.to[1]} Q${(r.to[0] + kx) / 2 + (k ? 8 : -8)} ${(r.to[1] + ky) / 2} ${kx} ${ky}`} pathLength={1} style={{ animationDelay: `${1.5 + i * 0.18 + k * 0.1}s` }} />)}
-          <circle className="rnode" cx={r.to[0]} cy={r.to[1]} r="5" style={{ animationDelay: `${1.3 + i * 0.18}s` }} />
-          <path className="rhit" d={d} />
-          <text className="rlabel" x={r.to[0] + (r.to[0] > 480 ? -10 : 10)} y={r.to[1] - 8} textAnchor={r.to[0] > 480 ? 'end' : 'start'} style={{ animationDelay: `${1.4 + i * 0.18}s` }}>{r.label}</text>
-        </g>
-      })}
-      <g className="rpaper">
-        <rect x={PAPER.x} y={PAPER.y} width={PAPER.w} height={PAPER.h} rx="6" />
-        <path d={`M${PAPER.x + 12} ${PAPER.y + 14} h80 M${PAPER.x + 12} ${PAPER.y + 22} h110 M${PAPER.x + 12} ${PAPER.y + 30} h64`} />
-        <text x={PAPER.x + PAPER.w - 10} y={PAPER.y + 15} textAnchor="end">EEA</text>
-      </g>
-    </svg>
-    <figcaption>Every EEA paper roots into the questions it answers: State of the Ethiopian Economy 2026/27. <span>Demo links</span></figcaption>
   </figure>
 }

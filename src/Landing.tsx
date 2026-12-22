@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
-import { HighlandRidge, CitationRoots } from './Signature'
+import { Link } from 'react-router-dom'
+import { HighlandRidge } from './Signature'
 import { ArrowRight, BookOpen, Menu, X, CalendarDays, Check, Languages, MessageCircle, ShieldCheck, Wallet } from 'lucide-react'
-import eeaLogo from './assets/eea-logo-clear.png'
+import { Logo } from './Logo'
 import coverOutlook from './assets/cover-outlook.jpg'
 import coverQmu from './assets/cover-qmu.jpg'
 import photoPartnership from './assets/photo-partnership.jpg'
@@ -26,7 +26,6 @@ const features: [typeof Wallet, string, string][] = [
 const route = ['Submitted', 'Team leader', 'Finance', 'Paid']
 
 export function Landing() {
-  const sig = new URLSearchParams(useLocation().search).get('sig')
   const [menu, setMenu] = useState(false)
   useEffect(() => { if (!menu) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false) }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [menu])
   const jump = (id: string) => { setMenu(false); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
@@ -34,7 +33,7 @@ export function Landing() {
     <div className="landing">
       <BackdropMotion />
       <header className={'lnav' + (menu ? ' open' : '')}>
-        <Link to="/" className="lbrand"><img src={eeaLogo} alt="Ethiopian Economics Association" /><span><b>EEA One</b><small>Ethiopian Economics Association</small></span></Link>
+        <Link to="/" className="lbrand"><Logo alt="Ethiopian Economics Association" /><span><b>EEA One</b><small>Ethiopian Economics Association</small></span></Link>
         <nav aria-label="Landing">
           <button type="button" onClick={() => jump('features')}>Features</button>
           <button type="button" onClick={() => jump('association')}>The association</button>
@@ -58,7 +57,7 @@ export function Landing() {
             <li><Check size={16} />Light and dark</li>
             <li><Check size={16} />Demo data only</li>
           </ul>
-          {sig === 'roots' ? <CitationRoots /> : <HighlandRidge />}
+          <HighlandRidge />
         </div>
         <div className="lherovisual">
           <div className="lshelftitle"><span>Accomplishments</span><small>Reports, recognitions and milestones of the association</small></div>
@@ -122,7 +121,7 @@ export function Landing() {
         <Link to="/today" className="button primary big">Open EEA One <ArrowRight size={18} /></Link>
       </section>
 
-      <footer className="lfoot"><img src={eeaLogo} alt="" /><span>EEA One · clickable demo for the Ethiopian Economics Association · demo data, not live records</span></footer>
+      <footer className="lfoot"><Logo alt="" /><span>EEA One · clickable demo for the Ethiopian Economics Association · demo data, not live records</span></footer>
     </div>
   )
 }

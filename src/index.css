@@ -5116,3 +5116,7 @@ html[data-theme=light] .sigroots .rnode{fill:#fff;stroke:#b8913f}
 .sigroots .rlabel,.sigridge .rpt text{paint-order:stroke;stroke:var(--bg-deep,#0b1626);stroke-width:4px;stroke-linejoin:round}
 html[data-theme=light] .sigroots .rlabel,html[data-theme=light] .sigridge .rpt text{stroke:#f4f7fa}
 @media(max-width:760px){.sigroots .rlabel{font-size:18px}.sigridge .rpt .big{font-size:21px}.sigridge .rpt .small{font-size:14px}}
+/* theme logos */
+.tlogo{filter:none!important}
+html[data-theme=light] .tlogo.d{display:none!important}
+html:not([data-theme=light]) .tlogo.l{display:none!important}
