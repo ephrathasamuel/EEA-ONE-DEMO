@@ -151,7 +151,7 @@ export type Step = { label: string; detail: string }
 export type Result = {
   query: string; lang: 'en' | 'am'; understood: Concept[]; terms: string[]
   decision: 'reviewed' | 'assembled' | 'abstain'; reason?: 'forecast' | 'thin' | 'empty'
-  reviewed: Answer | null; claims: Hit[]; extra: Hit[]; nearest: Hit[]; limits: Passage[]; coverage: number
+  reviewed: Answer | null; related: Answer | null; quotedFigures: boolean; claims: Hit[]; extra: Hit[]; nearest: Hit[]; limits: Passage[]; coverage: number
   evidence: { claim: Claim; hits: { p: Passage; rel: Relation; note: string }[] } | null
   numbers: NumCheck[]; steps: Step[]; audit: Record<string, unknown>
 }
@@ -168,7 +168,9 @@ export function analyze(query: string, pubHint?: string): Result {
   const hits = bm25(terms, pubHint)
   const cand = findAnswer(q, pubHint)
   const exactQ = (a: Answer) => [a.q.en, a.q.am].some(x => x.toLowerCase().replace(/[?.!]/g, '').trim() === q.toLowerCase().replace(/[?.!]/g, '').trim())
-  const reviewed = cand && (exactQ(cand) || hits.slice(0, 3).some(h => cand.cites.some(c => c.pub === h.p.pub && c.section === h.p.section))) ? cand : null
+  const reviewed = cand && exactQ(cand) ? cand : null
+  // a loose match is offered as a related prepared answer, never shown as the reviewed answer to this question
+  const related = !reviewed && cand && hits.slice(0, 3).some(h => cand.cites.some(c => c.pub === h.p.pub && c.section === h.p.section)) ? cand : null
 
   // what share of the question's content does the best evidence cover?
   const need = lang === 'am' ? understood.map(c => c.id) : own
@@ -220,14 +222,16 @@ export function analyze(query: string, pubHint?: string): Result {
     const src = reviewed.cites.map(c => pubById(c.pub)?.sections.find(s => s.id === c.section)?.body.join(' ') ?? '').join(' ')
     const tableText = reviewed.table ? reviewed.table.rows.flat().join(' ') : ''
     numbers = checkNumbers(reviewed.econ.en + ' ' + reviewed.simple.en, src + ' ' + tableText)
-  } else if (decision === 'assembled') numbers = checkNumbers(claims.map(c => c.p.text).join(' '), claims.map(c => c.p.text).join(' '))
+  }
+  // assembled answers quote passages word for word, so their figures are copied, not recalculated: say so instead of checking text against itself
+  const quotedFigures = decision === 'assembled' && claims.some(c => /\d/.test(c.p.text))
 
   const pubsSearched = new Set(PASSAGES.map(p => p.pub)).size
   const steps: Step[] = [
     { label: 'Understood', detail: understood.length ? understood.map(c => c.label.en).join(', ') : own.join(', ') || 'no content words' },
-    { label: 'Searched', detail: `${PASSAGES.length} passages in ${pubsSearched} publications, BM25 ranking` },
+    { label: 'Searched', detail: `${PASSAGES.length} passages in the ${pubsSearched} EEA publications in this demo collection, BM25 ranking. Not a literature review` },
     { label: 'Kept', detail: decision === 'abstain' ? 'no passage covered enough of the question' : (n => `${n} ${n === 1 ? 'passage' : 'passages'}, coverage ${Math.round(coverage * 100)}%`)(decision === 'reviewed' ? reviewed!.cites.length + extra.length : claims.length) },
-    { label: 'Checked', detail: numbers.length ? `${numbers.filter(n => n.status !== 'unmatched').length} of ${numbers.length} figures traced to the source text` : 'no figures to check' },
+    { label: 'Checked', detail: numbers.length ? `${numbers.filter(n => n.status !== 'unmatched').length} of ${numbers.length} figures traced to the source text` : quotedFigures ? 'figures are quoted word for word from the passages, not recalculated' : 'no figures to check' },
     { label: decision === 'abstain' ? 'Declined' : 'Answered', detail: decision === 'reviewed' ? 'editor reviewed answer, sources attached' : decision === 'assembled' ? 'assembled from quoted passages, not editor reviewed' : reason === 'forecast' ? 'asks for a forecast EEA does not publish' : 'evidence too thin to answer honestly' },
   ]
 
@@ -236,11 +240,11 @@ export function analyze(query: string, pubHint?: string): Result {
     concepts: understood.map(c => c.id), query_terms: Object.fromEntries(terms),
     retrieval: { method: 'BM25', k1: K1, b: B, passages_indexed: PASSAGES.length, top: hits.slice(0, 8).map(h => ({ id: h.p.id, score: h.score, matched: h.matched })) },
     coverage, threshold: { coverage: 0.5, min_score: 2.2 },
-    decision, reason: reason ?? null,
+    decision, reason: reason ?? null, related_prepared_answer: related?.id ?? null, figures: decision === 'assembled' ? (quotedFigures ? 'quoted word for word' : 'none') : 'checked against cited sections',
     answer_sources: decision === 'reviewed' ? [...reviewed!.cites.map(c => `${c.pub}:${c.section}`), ...extra.map(e => e.p.id)] : claims.map(c => c.p.id),
     numbers, evidence_claim: evidence?.claim.id ?? null,
   }
-  return { query: q, lang, understood, terms: [...terms.keys()], decision, reason, reviewed: decision === 'reviewed' ? reviewed : null, claims: decision === 'assembled' ? claims : [], extra, nearest: decision === 'abstain' && reason !== 'forecast' ? hits.filter(h => h.p.kind !== 'limit').slice(0, 2) : [], limits, coverage, evidence, numbers, steps, audit }
+  return { query: q, lang, understood, terms: [...terms.keys()], decision, reason, related, quotedFigures, reviewed: decision === 'reviewed' ? reviewed : null, claims: decision === 'assembled' ? claims : [], extra, nearest: decision === 'abstain' && reason !== 'forecast' ? hits.filter(h => h.p.kind !== 'limit').slice(0, 2) : [], limits, coverage, evidence, numbers, steps, audit }
 }
 
 // ---------- briefs for different readers: same evidence, different framing ----------

@@ -12,7 +12,7 @@ import { CHECKED_ON, DATASETS, SEARCH_LINKS, STAGES, TOPICS, WORKFLOW, type Topi
 const KEY = 'eea-one-desk-v1'
 export type Decision = 'include' | 'maybe' | 'exclude'
 export type Row = { id: string; title: string; year: number | null; authors: string; venue: string; status: string; link: string; cites: number; setting: string; data: string; method: string; finding: string; limits: string; decision: Decision; reason: string; added: string }
-export type LogEntry = { at: string; source: string; query: string; terms: string; filters: string; count: number | null; url: string; translated?: boolean }
+export type LogEntry = { at: string; source: string; query: string; terms: string; filters: string; count: number | null; url: string; translated?: boolean; exact?: Record<string, string | boolean>; relaxed?: boolean }
 export type Saved = { id: string; q: string; terms: string; f: Filters; total: number; ids: string[]; at: string; checked?: string; fresh?: number; freshTitles?: string[] }
 type Store = { table: Row[]; log: LogEntry[]; done: number[]; saved: Saved[]; plan: Record<string, string> }
 const EMPTY: Store = { table: [], log: [], done: [], saved: [], plan: {} }
@@ -112,7 +112,7 @@ function FindTab({ store, addRow, log, openTable, save }: { store: Store; addRow
       if (n === 1 && page.total < 5 && kw.terms.includes(' ')) { relaxed = true; url = buildUrl(kw.terms, filters, 1, true); page = await fetchPage(url, c.signal) }
       if (c.signal.aborted || my !== gen.current) return
       setRes(prev => n > 1 && prev && prev.page.url.split('&page=')[0] === url.split('&page=')[0] ? { ...prev, n, page: { ...page, papers: [...prev.page.papers, ...page.papers] } } : { q: t, terms: kw.terms, translated: kw.translated, page, f: filters, n, relaxed })
-      if (n === 1) log({ at: page.at, source: 'OpenAlex (titles and abstracts)', query: t, terms: (relaxed ? 'any of: ' : '') + kw.terms + (filters.aboutEthiopia && !/ethiopi/i.test(kw.terms) ? ' Ethiopia' : ''), filters: relaxed ? 'best matches first (no work matched every term)' : filterText(filters), count: page.total, url, translated: kw.translated })
+      if (n === 1) log({ at: page.at, source: 'OpenAlex (titles and abstracts)', query: t, terms: (relaxed ? 'any of: ' : '') + kw.terms + (filters.aboutEthiopia && !/ethiopi/i.test(kw.terms) ? ' Ethiopia' : ''), filters: relaxed ? 'best matches first (no work matched every term)' : filterText(filters), count: page.total, url, translated: kw.translated, relaxed, exact: { sort: filters.sort, aboutEthiopia: filters.aboutEthiopia, ethiopianAffiliation: filters.ethiopianAuthors, openAccessOnly: filters.openOnly, from: filters.from, institution: filters.inst?.id || '', topic: filters.topic?.id || '', fallbackToAnyTerm: relaxed } })
       if (n === 1 && kw.terms) { setOthers(null); otherIndexes(kw.terms + (filters.aboutEthiopia && !/ethiopi/i.test(kw.terms) ? ' Ethiopia' : ''), c.signal).then(o => { if (!c.signal.aborted && my === gen.current) setOthers(o) }).catch(() => {}) } else if (n === 1) setOthers(null)
       if (t && sp.get('q') !== t) { const nx = new URLSearchParams(sp); nx.set('q', t); setSp(nx, { replace: true }) }
     } catch (e) { if (!c.signal.aborted && my === gen.current) setErr((e as Error).message === 'busy' ? 'busy' : 'offline') }
@@ -363,7 +363,7 @@ function LogTab({ log, clear, saved, setSaved, open }: { log: LogEntry[]; clear:
   const [confirm, setConfirm] = useState(false)
   const report = () => {
     const db = [...new Set(log.map(l => l.source))]
-    return `Search record (EEA One Research desk)\nSources searched: ${db.join('; ')}\nPeriod: ${log.length ? fmtTime(log[log.length - 1].at) + ' to ' + fmtTime(log[0].at) : ''}\n\n` + log.slice().reverse().map((l, i) => `${i + 1}. ${fmtTime(l.at)} | ${l.source} | "${l.terms}" | ${l.filters}${l.count !== null ? ` | ${l.count} records` : ''}\n   ${l.url}`).join('\n')
+    return `Search record (EEA One Research desk)\nSources searched: ${db.join('; ')}\nPeriod: ${log.length ? fmtTime(log[log.length - 1].at) + ' to ' + fmtTime(log[0].at) : ''}\n\n` + log.slice().reverse().map((l, i) => `${i + 1}. ${fmtTime(l.at)} | ${l.source} | "${l.terms}" | ${l.filters}${l.relaxed ? ' | fell back to any term' : ''}${l.count !== null ? ` | ${l.count} records` : ''}\n   asked: ${l.query}\n   ${l.url}`).join('\n')
   }
   if (!log.length) return <><SavedSearches saved={saved} setSaved={setSaved} open={open} /><div className="empty desksec"><History size={26} /><b>No searches yet</b><p className="muted">Every live search, citation trail and outside link you open is recorded here with its date, terms and filters, so your literature search can be reported and repeated, as PRISMA 2020 asks.</p></div></>
   return <div className="desklog"><SavedSearches saved={saved} setSaved={setSaved} open={open} />
@@ -371,7 +371,7 @@ function LogTab({ log, clear, saved, setSaved, open }: { log: LogEntry[]; clear:
       <p className="muted">{log.length} searches recorded on this device.</p>
       <div className="flowacts">
         <button type="button" className="button secondary small" onClick={() => { navigator.clipboard?.writeText(report()).then(() => toast('Search record copied'), () => toast('Copy failed')) }}><Copy size={14} />Copy search record</button>
-        <button type="button" className="button secondary small" onClick={() => downloadCSV('search-log.csv', [['Time', 'Source', 'Question', 'Terms searched', 'Filters', 'Records', 'URL'], ...log.map(l => [l.at, l.source, l.query, l.terms, l.filters, l.count ?? '', l.url])])}><Download size={14} />Export CSV</button>
+        <button type="button" className="button secondary small" onClick={() => downloadCSV('search-log.csv', [['Time', 'Source', 'Question as typed', 'Terms searched', 'Filters', 'Exact filter values', 'Fell back to any term', 'Records', 'Request URL'], ...log.map(l => [l.at, l.source, l.query, l.terms, l.filters, l.exact ? JSON.stringify(l.exact) : '', l.relaxed ? 'yes' : 'no', l.count ?? '', l.url])])}><Download size={14} />Export CSV</button>
         {confirm ? <><button type="button" className="button small danger" onClick={() => { clear(); setConfirm(false) }}>Clear all</button><button type="button" className="button ghost small" onClick={() => setConfirm(false)}><X size={14} />Keep</button></> : <button type="button" className="button ghost small" onClick={() => setConfirm(true)}><Trash2 size={14} />Clear</button>}
       </div>
     </div>

@@ -342,7 +342,9 @@ export function ResearchAssistant() {
               : r.decision === 'assembled' ? <Assembled r={r} />
               : <Abstain r={r} onAsk={x => run(x)} />}
             {r.extra.length > 0 && <div className="aiextra"><small>{T('Also found in other EEA publications', 'በሌሎች የEEA ኅትመቶችም የተገኘ')}</small><ol className="claims">{r.extra.map(h => { const c = citeOf(h.p); return <li key={h.p.id}><blockquote>{h.p.text}</blockquote><Link className="citechip" to={c.to}>{c.label}</Link></li> })}</ol></div>}
-            {r.decision !== 'abstain' && <NumberCheck r={r} />}
+            {r.decision === 'reviewed' && <NumberCheck r={r} />}
+            {r.quotedFigures && <p className="quotednote"><Quote size={14} />{T('Figures above are quoted word for word from the cited pages. They are not recalculated, so open the source to check context and units.', 'ከላይ ያሉት አኃዞች ከምንጩ ገጾች ቃል በቃል የተጠቀሱ ናቸው።')}</p>}
+            {r.related && <div className="relatedans"><small>{T('An editor reviewed answer exists for a related question', 'ለተዛማጅ ጥያቄ በአርታኢ የተገመገመ መልስ አለ')}</small><button type="button" className="chip" onClick={() => run(m.lang === 'am' ? r.related!.q.am : r.related!.q.en)}>{m.lang === 'am' ? r.related.q.am : r.related.q.en}</button></div>}
             {r.evidence && <EvidenceView ev={r.evidence} />}
             {r.decision !== 'abstain' && r.limits.length > 0 && <div className="ailimits"><small>{T('Limits of this evidence', 'የዚህ ማስረጃ ገደቦች')}</small><ul>{r.limits.map(l => <li key={l.id}>{l.text} <span className="muted">({pubById(l.pub)?.code})</span></li>)}</ul></div>}
             <div className="aitools">

@@ -39,9 +39,18 @@ describe('research engine', () => {
     expect(analyze('mobile money adoption among farmers').decision).toBe('abstain')
   })
   test('a reviewed answer still surfaces stronger evidence from other publications', () => {
-    const r = analyze('Are subsidies or cash transfers better for the poor?')
-    expect(r.decision).toBe('reviewed')
-    expect(r.extra.some(e => e.p.pub === 'subsidy')).toBe(true)
+    const loose = analyze('Are subsidies or cash transfers better for the poor?')
+    expect(loose.decision).not.toBe('reviewed')
+    expect(loose.related).not.toBeNull()
+    expect([...loose.claims, ...loose.extra, ...loose.nearest].some(h => h.p.pub === 'subsidy')).toBe(true)
+    expect(analyze(loose.related!.q.en).decision).toBe('reviewed')
+  })
+  test('assembled answers label quoted figures and never check text against itself', () => {
+    const r = analyze('Does fertilizer timing matter for teff yields?')
+    expect(r.decision).toBe('assembled')
+    expect(r.numbers).toHaveLength(0)
+    expect(r.quotedFigures).toBe(true)
+    expect(r.steps.find(s => s.label === 'Searched')!.detail).toMatch(/Not a literature review/)
   })
   test('the same question gives the same audit record', () => {
     const q = 'What did the wheat subsidy do to bread prices?'
