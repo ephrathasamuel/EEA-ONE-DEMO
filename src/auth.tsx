@@ -14,7 +14,7 @@ const idOfUser = (u: string) => Object.keys(ACCOUNTS).find(k => ACCOUNTS[k].user
 
 const SESSION = 'eea-one-session-v1', LOG = 'eea-one-access-v1', TRIES = 'eea-one-tries-v1'
 export const IDLE_MIN = 15, MAX_TRIES = 5, LOCK_SEC = 60
-type Session = { user: string; at: number; last: number }
+type Session = { user: string; at: number; last: number; presenter?: string }
 export type AccessEvent = { t: number; who: string; kind: 'signin' | 'fail' | 'locked' | 'signout' | 'timeout' | 'switch' | 'blocked'; detail?: string }
 
 const read = <T,>(k: string, d: T): T => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? d } catch { return d } }
@@ -33,7 +33,18 @@ export function currentSession(): Session | null {
 export function useSession() { const [s, set] = useState(currentSession); useEffect(() => { const f = () => set(currentSession()); window.addEventListener('eea-session', f); window.addEventListener('storage', f); return () => { window.removeEventListener('eea-session', f); window.removeEventListener('storage', f) } }, []); return s }
 export function signOut(kind: 'signout' | 'timeout' = 'signout') { const s = read<Session | null>(SESSION, null); localStorage.removeItem(SESSION); if (s) logAccess({ who: s.user, kind, detail: kind === 'timeout' ? `No activity for ${IDLE_MIN} minutes` : undefined }); ping() }
 export function touchSession() { const s = read<Session | null>(SESSION, null); if (s) write(SESSION, { ...s, last: Date.now() }) }
-export function switchAccount(from: string, to: string) { const s = read<Session | null>(SESSION, null); if (s) write(SESSION, { ...s, user: to, last: Date.now() }); logAccess({ who: to, kind: 'switch', detail: `Demo role switch from ${nameOf(from)}` }); ping() }
+/* Presenter mode: only the Executive Director's own sign in may switch roles for a demo. The session keeps
+   who is presenting, so any other account can never become someone else. */
+const PRESENTERS = ['ed']
+export function canPresent() { const s = read<Session | null>(SESSION, null); return !!s && PRESENTERS.includes(s.presenter || s.user) }
+export function presenterOf() { const s = read<Session | null>(SESSION, null); return s?.presenter && s.presenter !== s.user ? s.presenter : null }
+export function switchAccount(from: string, to: string) {
+  const s = read<Session | null>(SESSION, null)
+  if (!s || !canPresent() || !people.some(p => p.id === to)) { logAccess({ who: s?.user || from, kind: 'blocked', detail: `Role switch to ${nameOf(to)} refused` }); return false }
+  const presenter = s.presenter || s.user
+  write(SESSION, { ...s, user: to, presenter, last: Date.now() })
+  logAccess({ who: to, kind: 'switch', detail: to === presenter ? `${nameOf(presenter)} returned to their own account` : `Presented by ${nameOf(presenter)}, from ${nameOf(from)}` }); ping(); return true
+}
 
 async function fingerprint(user: string, pw: string) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`eea-one:${user}:${pw}`)); return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 32) }
 const nameOf = (id: string) => people.find(p => p.id === id)?.name || id

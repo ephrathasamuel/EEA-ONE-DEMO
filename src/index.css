@@ -5334,3 +5334,12 @@ html:has(.scrim,.bellscrim,.palettescrim,.sheetoverlay,.storyoverlay,.lmenushade
   .lreelcopy>.lroute .lstep i{width:38px;height:38px;background:rgba(11,32,52,.88);backdrop-filter:blur(3px)}
   .lreelcopy>.lroute .lstep span{font-size:12px;line-height:1.25;text-shadow:0 1px 6px rgba(0,0,0,.8)}
 }
+
+/* identity boundary: presenter banner, linked pulse figures, signed in chip */
+.presentbar{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap;margin:0 0 18px;padding:12px 16px;border:1px solid rgba(229,165,71,.45);border-radius:14px;background:rgba(229,165,71,.1);color:var(--text);font-size:13.5px;line-height:1.5}
+.presentbar b{color:var(--amber)}
+.presentbar .button{min-height:36px;padding:0 14px}
+a.pulseitem{color:inherit;text-decoration:none;border-radius:8px;transition:color .2s}
+a.pulseitem:hover{color:var(--sky-text)}
+.pulse.pulseempty{visibility:hidden}
+a.persona{text-decoration:none;color:inherit}
