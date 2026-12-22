@@ -6,7 +6,7 @@ import { UiSelect } from '../UiSelect'
 import { useDemo } from '../state/store'
 import { analyze, type Passage } from '../research/engine'
 import { pubById } from '../research/corpus'
-import { DEFAULT_FILTERS, STATUS_LABEL, buildUrl, fetchInstitutions, fetchPage, keywords, otherIndexes, publishedVersion, trailUrl, type Facet, type Filters, type IndexResult, type Page, type Paper, type Version } from './openalex'
+import { LimitError, DEFAULT_FILTERS, STATUS_LABEL, buildUrl, fetchInstitutions, fetchPage, keywords, otherIndexes, publishedVersion, trailUrl, type Facet, type Filters, type IndexResult, type Page, type Paper, type Version } from './openalex'
 import { CHECKED_ON, DATASETS, SEARCH_LINKS, STAGES, TOPICS, WORKFLOW, type Topic } from './library'
 
 // ---------- saved state ----------
@@ -91,7 +91,7 @@ function FindTab({ store, addRow, log, openTable, save }: { store: Store; addRow
   const [q, setQ] = useState(sp.get('q') || '')
   const [f, setF] = useState<Filters>(DEFAULT_FILTERS)
   const [res, setRes] = useState<{ q: string; terms: string; translated: boolean; page: Page; f: Filters; n: number; relaxed: boolean } | null>(null)
-  const [busy, setBusy] = useState(false); const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false); const [err, setErr] = useState(''); const [limitAt, setLimitAt] = useState<Date | null>(null)
   const [eea, setEea] = useState<Passage[]>([])
   const [trail, setTrail] = useState<{ stack: { p: Paper; dir: 'citedBy' | 'refs' }[] } | null>(null)
   const ctl = useRef<AbortController | null>(null); const gen = useRef(0); const lastQ = useRef(sp.get('q') || '')
@@ -116,7 +116,7 @@ function FindTab({ store, addRow, log, openTable, save }: { store: Store; addRow
       if (n === 1) log({ at: page.at, source: 'OpenAlex (titles and abstracts)', query: t, terms: (relaxed ? 'any of: ' : '') + kw.terms + (filters.aboutEthiopia && !/ethiopi/i.test(kw.terms) ? ' Ethiopia' : ''), filters: relaxed ? 'best matches first (no work matched every term)' : filterText(filters), count: page.total, url, translated: kw.translated, relaxed, exact: { sort: filters.sort, aboutEthiopia: filters.aboutEthiopia, ethiopianAffiliation: filters.ethiopianAuthors, openAccessOnly: filters.openOnly, from: filters.from, institution: filters.inst?.id || '', topic: filters.topic?.id || '', fallbackToAnyTerm: relaxed } })
       if (n === 1 && kw.terms) { setOthers(null); otherIndexes(kw.terms + (filters.aboutEthiopia && !/ethiopi/i.test(kw.terms) ? ' Ethiopia' : ''), c.signal).then(o => { if (!c.signal.aborted && my === gen.current) setOthers(o) }).catch(() => {}) } else if (n === 1) setOthers(null)
       if (t && sp.get('q') !== t) { const nx = new URLSearchParams(sp); nx.set('q', t); setSp(nx, { replace: true }) }
-    } catch (e) { if (!c.signal.aborted && my === gen.current) setErr((e as Error).message === 'busy' ? 'busy' : 'offline') }
+    } catch (e) { if (!c.signal.aborted && my === gen.current) { if (e instanceof LimitError) { setLimitAt(e.until); setErr('limit'); setRes(null) } else setErr((e as Error).message === 'busy' ? 'busy' : 'offline') } }
     finally { if (my === gen.current) setBusy(false) }
   }
   useEffect(() => { if (q) run(q, f) }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -144,6 +144,7 @@ function FindTab({ store, addRow, log, openTable, save }: { store: Store; addRow
       <div className="examples">{examples.map(x => <button type="button" className="chip" key={x} onClick={() => { setQ(x); run(x, f) }}>{x}</button>)}</div>
     </div>}
     {err === 'empty' && <div className="nomatch"><b>Nothing to search yet.</b><p>Add a few content words, for example a crop, a policy or a place.</p></div>}
+    {err === 'limit' && limitAt && <LimitNote until={limitAt} />}
     {(err === 'offline' || err === 'busy') && <div className="nomatch" role="alert"><b>{err === 'busy' ? 'OpenAlex is busy right now.' : 'Live search could not reach OpenAlex.'}</b><p>{err === 'busy' ? 'Wait a few seconds and try again.' : 'There may be no internet connection. EEA results below and the search links still work.'}</p><button className="button secondary small" type="button" onClick={() => run(q, f)}><RefreshCw size={15} />Try again</button></div>}
     {eea.length > 0 && (res || err) && <section className="desksec">
       <h3><BookOpen size={17} />From EEA publications <Badge tone="green">EEA source</Badge></h3>
@@ -153,6 +154,7 @@ function FindTab({ store, addRow, log, openTable, save }: { store: Store; addRow
       <h3><Globe size={17} />Outside research <Badge tone="gray">Not reviewed by EEA</Badge></h3>
       <div className="desksearched" role="status" aria-live="polite">
         <span>Searched OpenAlex titles and abstracts for <b>{res.terms}</b>{res.f.aboutEthiopia && !/ethiopi/i.test(res.terms) ? <> + <b>Ethiopia</b></> : null}</span>
+        {res.page.cached && <span className="deskcached">Saved copy on this device, retrieved {fmtTime(res.page.at)}. It did not use your daily search limit.</span>}
         <span>{res.page.total.toLocaleString()} works · {res.relaxed ? 'best matches first' : filterText(res.f)} · {fmtTime(res.page.at)}</span>
         {res.relaxed && <span className="deskwarn">No work matched every term, so these match some of them, with the closest matches first. Read titles carefully, or shorten your question to the key words.</span>}
         {res.translated && <span className="deskwarn">Your Amharic question was turned into English search terms with the EEA glossary. Check them, and edit the box if they miss your meaning.</span>}
@@ -211,10 +213,10 @@ function PaperCard({ p, saved, onAdd, onTrail, compact }: { p: Paper; saved: boo
 }
 
 function TrailSheet({ stack, setStack, saved, onAdd, log }: { stack: { p: Paper; dir: 'citedBy' | 'refs' }[]; setStack: (s: { p: Paper; dir: 'citedBy' | 'refs' }[]) => void; saved: Set<string>; onAdd: (p: Paper) => void; log: (e: LogEntry) => void }) {
-  const top = stack[stack.length - 1]; const [page, setPage] = useState<Page | null>(null); const [err, setErr] = useState(false)
+  const top = stack[stack.length - 1]; const [page, setPage] = useState<Page | null>(null); const [err, setErr] = useState<false | true | Date>(false)
   useEffect(() => {
     const c = new AbortController(); setPage(null); setErr(false); const url = trailUrl(top.p.id, top.dir)
-    fetchPage(url, c.signal).then(pg => { if (c.signal.aborted) return; setPage(pg); log({ at: pg.at, source: top.dir === 'citedBy' ? 'OpenAlex citation trail (forward)' : 'OpenAlex citation trail (backward)', query: top.p.title, terms: top.p.id, filters: 'sorted by citations', count: pg.total, url }) }).catch(() => { if (!c.signal.aborted) setErr(true) })
+    fetchPage(url, c.signal).then(pg => { if (c.signal.aborted) return; setPage(pg); log({ at: pg.at, source: top.dir === 'citedBy' ? 'OpenAlex citation trail (forward)' : 'OpenAlex citation trail (backward)', query: top.p.title, terms: top.p.id, filters: 'sorted by citations', count: pg.total, url }) }).catch(e => { if (!c.signal.aborted) setErr(e instanceof LimitError ? e.until : true) })
     return () => c.abort()
   }, [top.p.id, top.dir]) // eslint-disable-line react-hooks/exhaustive-deps
   const title = top.dir === 'citedBy' ? 'Papers that cite this' : 'What this paper cites'
@@ -222,7 +224,7 @@ function TrailSheet({ stack, setStack, saved, onAdd, log }: { stack: { p: Paper;
     <div className="trail">
       {stack.length > 1 && <button type="button" className="textlink" onClick={() => setStack(stack.slice(0, -1))}><ArrowLeft size={14} />Back to {stack[stack.length - 2].p.title.slice(0, 60)}{stack[stack.length - 2].p.title.length > 60 ? '…' : ''}</button>}
       <p className="muted">{top.dir === 'citedBy' ? 'Forward snowballing: newer work that builds on, tests or disputes this paper. Sorted by citations.' : 'Backward snowballing: the foundations this paper rests on. Sorted by citations.'} {page ? `${page.total.toLocaleString()} found in OpenAlex${page.total > 15 ? ', top 15 shown' : ''}.` : ''}</p>
-      {err && <div className="nomatch"><b>Could not load the trail.</b><p>Check the connection and try again.</p></div>}
+      {err instanceof Date ? <LimitNote until={err} /> : err && <div className="nomatch"><b>Could not load the trail.</b><p>Check the connection and try again.</p></div>}
       {!page && !err && <p className="muted"><RefreshCw size={14} className="spin" /> Loading…</p>}
       {page && <div className="papers">{page.papers.map(p => <PaperCard key={p.id} p={p} compact saved={saved.has(p.id)} onAdd={() => onAdd(p)} onTrail={d => setStack([...stack, { p, dir: d }])} />)}</div>}
     </div>
@@ -351,7 +353,7 @@ function SavedSearches({ saved, setSaved, open }: { saved: Saved[]; setSaved: (s
       const grew = Math.max(0, pg.total - sv.total)
       setSaved(saved.map(x => x.id === sv.id ? { ...x, checked: new Date().toISOString(), fresh: Math.max(grew, 0), freshTitles: fresh.slice(0, 3).map(p => p.title), ids: [...new Set([...x.ids, ...pg.papers.map(p => p.id)])], total: pg.total } : x))
       toast(grew ? `${grew} new since you saved it` : 'Nothing new since last check')
-    } catch { toast('Could not reach OpenAlex') } finally { setBusy('') }
+    } catch (e) { toast(e instanceof LimitError ? `Daily search limit reached. Try again after ${e.until.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : 'Could not reach OpenAlex') } finally { setBusy('') }
   }
   return <section className="desksec savedsec">
     <h3><History size={17} />Saved searches</h3>
@@ -403,5 +405,14 @@ function PlanTab({ plan, set }: { plan: Record<string, string>; set: (k: string,
       <div className="costgrid">{COSTS.map(([k, l, u]) => <label key={k}>{l}<span><input inputMode="numeric" aria-label={l} value={plan['c_' + k] || ''} placeholder="0" onChange={e => set('c_' + k, e.target.value.replace(/[^\d.]/g, ''))} /><em>{u}</em></span></label>)}</div>
       <table className="budget"><tbody>{lines.map(([l, v]) => <tr key={l}><td>{l}</td><td>{br(v)}</td></tr>)}<tr><td>Contingency ({Math.min(n('contingency'), 100)}%)</td><td>{br(cont)}</td></tr><tr className="total"><td>Total</td><td>{br(sub + cont)}</td></tr></tbody></table>
     </section>
+  </div>
+}
+
+function LimitNote({ until }: { until: Date }) {
+  const hrs = Math.max(1, Math.round((until.getTime() - Date.now()) / 3600000))
+  return <div className="nomatch limitnote" role="alert">
+    <b>The free daily search limit for this connection is used up.</b>
+    <p>OpenAlex allows about 100 live searches a day for each internet connection without a key. It resets at {until.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}{until.toDateString() !== new Date().toDateString() ? ' tomorrow' : ''}, in about {hrs} {hrs === 1 ? 'hour' : 'hours'}.</p>
+    <p>Until then: searches you already ran open from the saved copy on this device, and the EEA results, the search links below, the library, the data finder and your evidence table all still work.</p>
   </div>
 }

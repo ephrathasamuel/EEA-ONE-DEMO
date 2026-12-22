@@ -18,7 +18,7 @@ export type Paper = {
 export type Status = 'journal' | 'working' | 'thesis' | 'report' | 'book' | 'review' | 'unknown'
 export const STATUS_LABEL: Record<Status, string> = { journal: 'Journal article', working: 'Working paper or preprint', thesis: 'Thesis', report: 'Report', book: 'Book or chapter', review: 'Review article', unknown: 'Status unknown' }
 
-export type Page = { papers: Paper[]; total: number; url: string; at: string }
+export type Page = { papers: Paper[]; total: number; url: string; at: string; cached?: boolean }
 
 const API = 'https://api.openalex.org/works'
 const FIELDS = 'id,doi,display_name,publication_year,cited_by_count,type,primary_location,open_access,authorships,abstract_inverted_index,referenced_works_count,is_retracted,primary_topic,locations'
@@ -100,19 +100,38 @@ export function toPaper(w: Raw): Paper {
   }
 }
 
+// OpenAlex gives each connection a free daily budget (about 100 searches without a key; checked 22 Dec 2026).
+// Every result is kept on this device, so repeating a search costs nothing and still works after the limit is reached.
+const CACHE_KEY = 'eea-one-openalex-cache-v1'; const LIMIT_KEY = 'eea-one-openalex-limit'; const CACHE_MAX = 30
 const cache = new Map<string, Page>()
+function readStore(): Record<string, Page> { try { const v = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}'); return v && typeof v === 'object' ? v : {} } catch { return {} } }
+function saved(url: string): Page | undefined { const p = readStore()[url]; return p && Array.isArray(p.papers) && typeof p.total === 'number' ? { ...p, cached: true } : undefined }
+function keep(page: Page) {
+  const all = readStore(); all[page.url] = page
+  const urls = Object.keys(all).sort((a, b) => Date.parse(all[b].at) - Date.parse(all[a].at)).slice(0, CACHE_MAX)
+  for (let n = urls.length; n > 0; n--) { try { localStorage.setItem(CACHE_KEY, JSON.stringify(Object.fromEntries(urls.slice(0, n).map(u => [u, all[u]])))); return } catch { /* full: keep fewer */ } }
+}
+/** When the daily limit resets, if it has been reached on this device; otherwise null. */
+export function limitUntil(): Date | null { const t = Number(localStorage.getItem(LIMIT_KEY)); return t && t > Date.now() ? new Date(t) : null }
+export class LimitError extends Error { until: Date; constructor(until: Date) { super('limit'); this.until = until } }
 export async function fetchPage(url: string, signal?: AbortSignal, fresh = false): Promise<Page> {
   if (signal?.aborted) throw new Error('aborted')
-  const hit = fresh ? undefined : cache.get(url); if (hit) return hit
+  const hit = fresh ? undefined : cache.get(url) || saved(url); if (hit) { cache.set(url, hit); return hit }
+  const until = limitUntil(); if (until) throw new LimitError(until)
   const ctl = new AbortController(); const stop = window.setTimeout(() => ctl.abort(), 15000)
   signal?.addEventListener('abort', () => ctl.abort())
   try {
     const res = await fetch(url, { signal: ctl.signal })
-    if (!res.ok) throw new Error(res.status === 429 ? 'busy' : `http ${res.status}`)
+    if (res.status === 429) {
+      const secs = Number(res.headers.get('Retry-After'))
+      if (secs > 120) { const t = Date.now() + secs * 1000; try { localStorage.setItem(LIMIT_KEY, String(t)) } catch { /* ignore */ } throw new LimitError(new Date(t)) }
+      throw new Error('busy')
+    }
+    if (!res.ok) throw new Error(`http ${res.status}`)
     const d = await res.json() as { meta: { count: number }; results: Raw[] }
     if (!d || !d.meta || !Array.isArray(d.results)) throw new Error('malformed')
-    const page = { papers: d.results.map(toPaper), total: d.meta.count, url, at: new Date().toISOString() }
-    cache.set(url, page); return page
+    const page: Page = { papers: d.results.map(toPaper), total: d.meta.count, url, at: new Date().toISOString() }
+    cache.set(url, page); keep(page); return page
   } finally { window.clearTimeout(stop) }
 }
 
