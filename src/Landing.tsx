@@ -1,4 +1,19 @@
 import { useEffect, useState } from 'react'
+
+/* Sections reveal once as they scroll into view. Content stays visible without JavaScript or with
+   reduced motion: the hidden starting state only applies after html gets the reveal-ready class. */
+const REVEAL = '.lshelftitle,.lherovisual>.fshelf,.lherovisual>.lfloat,.lstats>*,.lfeature,.lhead,.lreel,.peoplestrip,.lcta>*,.sig,.lroute'
+function useScrollReveal() {
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return
+    const root = document.documentElement; root.classList.add('reveal-ready')
+    const els = [...document.querySelectorAll<HTMLElement>(REVEAL)]
+    els.forEach(el => { const sib = el.parentElement ? [...el.parentElement.children].filter(c => c.matches(REVEAL)) : []; el.style.setProperty('--ri', String(Math.max(0, sib.indexOf(el)) % 4)); el.classList.add('rv') })
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px', threshold: 0.12 })
+    els.forEach(el => io.observe(el))
+    return () => { io.disconnect(); root.classList.remove('reveal-ready'); els.forEach(el => el.classList.remove('rv', 'in')) }
+  }, [])
+}
 import { Link } from 'react-router-dom'
 import { HighlandRidge } from './Signature'
 import { ArrowRight, BookOpen, Menu, X, CalendarDays, Check, Languages, MessageCircle, ShieldCheck, Wallet } from 'lucide-react'
@@ -26,6 +41,7 @@ const features: [typeof Wallet, string, string][] = [
 const route = ['Submitted', 'Team leader', 'Finance', 'Paid']
 
 export function Landing() {
+  useScrollReveal()
   const [menu, setMenu] = useState(false)
   useEffect(() => { if (!menu) return; const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false) }; window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [menu])
   const jump = (id: string) => { setMenu(false); document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }

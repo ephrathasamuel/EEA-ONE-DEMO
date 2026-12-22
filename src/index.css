@@ -5176,3 +5176,43 @@ html[data-theme=light]{--emark-solid:#1a6fa8}
 .appfooterbrand .emark,.lfoot .emark{width:42px;height:42px}
 .lockup .emark{width:68px;height:68px}
 @media(max-width:760px){.lbrand .emark{width:46px;height:46px}}
+/* phone hero hierarchy: pitch, main action, proof (Accomplishments), secondary action, details */
+@media(max-width:1000px){
+  .lhero{display:flex!important;flex-direction:column;gap:0}
+  .lherocopy,.lherovisual,.lctas{display:contents!important}
+  .lherocopy>.eyebrow{order:1;margin-bottom:12px}
+  .lherocopy>h1{order:2}
+  .lherocopy>p{order:3;margin-top:14px}
+  .lctas>.button.primary{order:4;margin-top:22px;align-self:stretch;justify-content:center}
+  .lshelftitle{order:5;margin:36px 2px 12px}
+  .lherovisual>.fshelf{order:6}
+  .lctas>.button.secondary{order:7;margin-top:16px;align-self:stretch;justify-content:center}
+  .lticks{order:8;margin-top:20px}
+  .lherocopy>.sig{order:9;margin-top:30px}
+  .lherovisual>.lfloat{order:10;margin-top:16px}
+}
+/* ridge in dark mode: clear sky line, soft gold echoes, no glow or halo */
+html:not([data-theme=light]) .sigridge .rline{stroke:#4cc3ee;stroke-width:2.4}
+html:not([data-theme=light]) .sigridge .recho{stroke:#c9a24a;opacity:.38}
+html:not([data-theme=light]) .sigridge .recho.e2{opacity:.2}
+html:not([data-theme=light]) .sigridge .rpt text{stroke:none!important}
+html:not([data-theme=light]) .sigridge .rpt .big{fill:#e8cf8c}
+html:not([data-theme=light]) .sigridge .rpt .small{fill:#9fb3c6}
+html:not([data-theme=light]) .sigridge .rledger,html:not([data-theme=light]) .sigridge .rtick{stroke:rgba(159,179,198,.45)}
+@media(max-width:1000px){
+  .lherovisual>.fshelf,.lherovisual>.lfloat,.lherocopy>.sig{align-self:stretch;width:100%;max-width:none;position:relative!important;inset:auto!important;transform:none}
+}
+/* ---------- scroll reveal (once, transform and opacity only) ---------- */
+html.reveal-ready .rv{opacity:0;transform:translateY(14px);transition:opacity .55s cubic-bezier(.2,.8,.2,1),transform .55s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--ri,0) * 80ms)}
+html.reveal-ready .rv.in{opacity:1;transform:none}
+/* pieces that already move by themselves only fade, and their own animation waits until seen */
+html.reveal-ready .lherovisual>.lfloat.rv,html.reveal-ready .lreel.rv,html.reveal-ready .lroute.rv,html.reveal-ready .sig.rv{transform:none}
+html.reveal-ready .sig.rv:not(.in) *,html.reveal-ready .lroute.rv:not(.in) .lstep,html.reveal-ready .lroute.rv:not(.in) .lbeam b{animation-play-state:paused!important}
+html.reveal-ready .peoplestrip.rv{opacity:1;transform:none}
+html.reveal-ready .peoplestrip.rv:not(.in) figure{animation-play-state:paused}
+html.reveal-ready .peoplestrip.rv figure img{clip-path:inset(0 0 100% 0);transition:clip-path .6s cubic-bezier(.2,.8,.2,1)}
+html.reveal-ready .peoplestrip.rv.in figure img{clip-path:inset(0)}
+html.reveal-ready .peoplestrip.rv.in figure:nth-child(2) img{transition-delay:.1s}
+html.reveal-ready .peoplestrip.rv.in figure:nth-child(3) img{transition-delay:.2s}
+@media(prefers-reduced-motion:reduce){html.reveal-ready .rv{opacity:1!important;transform:none!important;transition:none!important}}
+html.reveal-ready .lfloat.rv:not(.in) *{animation-play-state:paused!important}
