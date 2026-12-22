@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { HighlandRidge } from './Signature'
 import { ArrowRight, BookOpen, Menu, X, CalendarDays, Check, Languages, MessageCircle, ShieldCheck, Wallet } from 'lucide-react'
-import { Logo } from './Logo'
+import { EmblemMark } from './Logo'
 import coverOutlook from './assets/cover-outlook.jpg'
 import coverQmu from './assets/cover-qmu.jpg'
 import photoPartnership from './assets/photo-partnership.jpg'
@@ -33,7 +33,7 @@ export function Landing() {
     <div className="landing">
       <BackdropMotion />
       <header className={'lnav' + (menu ? ' open' : '')}>
-        <Link to="/" className="lbrand"><Logo alt="Ethiopian Economics Association" /><span><b>EEA One</b><small>Ethiopian Economics Association</small></span></Link>
+        <Link to="/" className="lbrand"><EmblemMark /><span><b>EEA One</b><small>Ethiopian Economics Association</small></span></Link>
         <nav aria-label="Landing">
           <button type="button" onClick={() => jump('features')}>Features</button>
           <button type="button" onClick={() => jump('association')}>The association</button>
@@ -121,7 +121,7 @@ export function Landing() {
         <Link to="/today" className="button primary big">Open EEA One <ArrowRight size={18} /></Link>
       </section>
 
-      <footer className="lfoot"><Logo alt="" /><span>EEA One · clickable demo for the Ethiopian Economics Association · demo data, not live records</span></footer>
+      <footer className="lfoot"><EmblemMark /><span>EEA One · clickable demo for the Ethiopian Economics Association · demo data, not live records</span></footer>
     </div>
   )
 }
