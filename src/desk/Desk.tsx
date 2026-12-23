@@ -49,6 +49,8 @@ const ASK: Record<string, string> = {
 }
 
 type Tab = 'find' | 'workflow' | 'library' | 'data' | 'plan' | 'table' | 'log'
+const fmtDay = (iso: string) => isNaN(Date.parse(iso)) ? 'an earlier date' : new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+const sourceOf = (pg: Page, live: string) => pg.savedOn ? `${live}, saved copy from ${fmtDay(pg.savedOn)}` : live
 const fmtTime = (iso: string) => isNaN(Date.parse(iso)) ? 'unknown time' : new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
 const filterText = (f: Filters) => [f.sort === 'cited' ? 'most cited' : f.sort === 'recent' ? 'newest' : 'relevance', f.aboutEthiopia && 'about Ethiopia', f.ethiopianAuthors && 'Ethiopian authors', f.openOnly && 'free full text only', f.from && `from ${f.from}`].filter(Boolean).join(', ')
 
@@ -113,7 +115,7 @@ function FindTab({ store, addRow, log, openTable, save }: { store: Store; addRow
       if (n === 1 && page.total < 5 && kw.terms.includes(' ')) { relaxed = true; url = buildUrl(kw.terms, filters, 1, true); page = await fetchPage(url, c.signal) }
       if (c.signal.aborted || my !== gen.current) return
       setRes(prev => n > 1 && prev && prev.page.url.split('&page=')[0] === url.split('&page=')[0] ? { ...prev, n, page: { ...page, papers: [...prev.page.papers, ...page.papers] } } : { q: t, terms: kw.terms, translated: kw.translated, page, f: filters, n, relaxed })
-      if (n === 1) log({ at: page.at, source: 'OpenAlex (titles and abstracts)', query: t, terms: (relaxed ? 'any of: ' : '') + kw.terms + (filters.aboutEthiopia && !/ethiopi/i.test(kw.terms) ? ' Ethiopia' : ''), filters: relaxed ? 'best matches first (no work matched every term)' : filterText(filters), count: page.total, url, translated: kw.translated, relaxed, exact: { sort: filters.sort, aboutEthiopia: filters.aboutEthiopia, ethiopianAffiliation: filters.ethiopianAuthors, openAccessOnly: filters.openOnly, from: filters.from, institution: filters.inst?.id || '', topic: filters.topic?.id || '', fallbackToAnyTerm: relaxed } })
+      if (n === 1) log({ at: page.at, source: sourceOf(page, 'OpenAlex (titles and abstracts)'), query: t, terms: (relaxed ? 'any of: ' : '') + kw.terms + (filters.aboutEthiopia && !/ethiopi/i.test(kw.terms) ? ' Ethiopia' : ''), filters: relaxed ? 'best matches first (no work matched every term)' : filterText(filters), count: page.total, url, translated: kw.translated, relaxed, exact: { sort: filters.sort, aboutEthiopia: filters.aboutEthiopia, ethiopianAffiliation: filters.ethiopianAuthors, openAccessOnly: filters.openOnly, from: filters.from, institution: filters.inst?.id || '', topic: filters.topic?.id || '', fallbackToAnyTerm: relaxed } })
       if (n === 1 && kw.terms) { setOthers(null); otherIndexes(kw.terms + (filters.aboutEthiopia && !/ethiopi/i.test(kw.terms) ? ' Ethiopia' : ''), c.signal).then(o => { if (!c.signal.aborted && my === gen.current) setOthers(o) }).catch(() => {}) } else if (n === 1) setOthers(null)
       if (t && sp.get('q') !== t) { const nx = new URLSearchParams(sp); nx.set('q', t); setSp(nx, { replace: true }) }
     } catch (e) { if (!c.signal.aborted && my === gen.current) { if (e instanceof LimitError) { setLimitAt(e.until); setErr('limit'); setRes(null) } else setErr((e as Error).message === 'busy' ? 'busy' : 'offline') } }
@@ -154,6 +156,7 @@ function FindTab({ store, addRow, log, openTable, save }: { store: Store; addRow
       <h3><Globe size={17} />Outside research <Badge tone="gray">Not reviewed by EEA</Badge></h3>
       <div className="desksearched" role="status" aria-live="polite">
         <span>Searched OpenAlex titles and abstracts for <b>{res.terms}</b>{res.f.aboutEthiopia && !/ethiopi/i.test(res.terms) ? <> + <b>Ethiopia</b></> : null}</span>
+        {res.page.savedOn && <SavedNote on={res.page.savedOn} />}
         {res.page.cached && <span className="deskcached">Saved copy on this device, retrieved {fmtTime(res.page.at)}. It did not use your daily search limit.</span>}
         <span>{res.page.total.toLocaleString()} works · {res.relaxed ? 'best matches first' : filterText(res.f)} · {fmtTime(res.page.at)}</span>
         {res.relaxed && <span className="deskwarn">No work matched every term, so these match some of them, with the closest matches first. Read titles carefully, or shorten your question to the key words.</span>}
@@ -216,7 +219,7 @@ function TrailSheet({ stack, setStack, saved, onAdd, log }: { stack: { p: Paper;
   const top = stack[stack.length - 1]; const [page, setPage] = useState<Page | null>(null); const [err, setErr] = useState<false | true | Date>(false)
   useEffect(() => {
     const c = new AbortController(); setPage(null); setErr(false); const url = trailUrl(top.p.id, top.dir)
-    fetchPage(url, c.signal).then(pg => { if (c.signal.aborted) return; setPage(pg); log({ at: pg.at, source: top.dir === 'citedBy' ? 'OpenAlex citation trail (forward)' : 'OpenAlex citation trail (backward)', query: top.p.title, terms: top.p.id, filters: 'sorted by citations', count: pg.total, url }) }).catch(e => { if (!c.signal.aborted) setErr(e instanceof LimitError ? e.until : true) })
+    fetchPage(url, c.signal).then(pg => { if (c.signal.aborted) return; setPage(pg); log({ at: pg.at, source: sourceOf(pg, top.dir === 'citedBy' ? 'OpenAlex citation trail (forward)' : 'OpenAlex citation trail (backward)'), query: top.p.title, terms: top.p.id, filters: 'sorted by citations', count: pg.total, url }) }).catch(e => { if (!c.signal.aborted) setErr(e instanceof LimitError ? e.until : true) })
     return () => c.abort()
   }, [top.p.id, top.dir]) // eslint-disable-line react-hooks/exhaustive-deps
   const title = top.dir === 'citedBy' ? 'Papers that cite this' : 'What this paper cites'
@@ -225,6 +228,7 @@ function TrailSheet({ stack, setStack, saved, onAdd, log }: { stack: { p: Paper;
       {stack.length > 1 && <button type="button" className="textlink" onClick={() => setStack(stack.slice(0, -1))}><ArrowLeft size={14} />Back to {stack[stack.length - 2].p.title.slice(0, 60)}{stack[stack.length - 2].p.title.length > 60 ? '…' : ''}</button>}
       <p className="muted">{top.dir === 'citedBy' ? 'Forward snowballing: newer work that builds on, tests or disputes this paper. Sorted by citations.' : 'Backward snowballing: the foundations this paper rests on. Sorted by citations.'} {page ? `${page.total.toLocaleString()} found in OpenAlex${page.total > 15 ? ', top 15 shown' : ''}.` : ''}</p>
       {err instanceof Date ? <LimitNote until={err} /> : err && <div className="nomatch"><b>Could not load the trail.</b><p>Check the connection and try again.</p></div>}
+      {page?.savedOn && <SavedNote on={page.savedOn} />}
       {!page && !err && <p className="muted"><RefreshCw size={14} className="spin" /> Loading…</p>}
       {page && <div className="papers">{page.papers.map(p => <PaperCard key={p.id} p={p} compact saved={saved.has(p.id)} onAdd={() => onAdd(p)} onTrail={d => setStack([...stack, { p, dir: d }])} />)}</div>}
     </div>
@@ -408,11 +412,15 @@ function PlanTab({ plan, set }: { plan: Record<string, string>; set: (k: string,
   </div>
 }
 
+function SavedNote({ on }: { on: string }) {
+  return <span className="deskcached desksaved" role="note"><b>Saved copy from {fmtDay(on)}.</b> Live search is not available right now (no connection, OpenAlex busy, or the daily limit reached), so these are the results this same search returned on that day, kept with EEA One. Counts may have changed since. Try again later for live results.</span>
+}
+
 function LimitNote({ until }: { until: Date }) {
   const hrs = Math.max(1, Math.round((until.getTime() - Date.now()) / 3600000))
   return <div className="nomatch limitnote" role="alert">
     <b>The free daily search limit for this connection is used up.</b>
     <p>OpenAlex allows about 100 live searches a day for each internet connection without a key. It resets at {until.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}{until.toDateString() !== new Date().toDateString() ? ' tomorrow' : ''}, in about {hrs} {hrs === 1 ? 'hour' : 'hours'}.</p>
-    <p>Until then: searches you already ran open from the saved copy on this device, and the EEA results, the search links below, the library, the data finder and your evidence table all still work.</p>
+    <p>Until then: searches you already ran open from the saved copy on this device, the example searches open from a dated saved copy kept with EEA One, and the EEA results, the search links below, the library, the data finder and your evidence table all still work.</p>
   </div>
 }

@@ -32,6 +32,12 @@ describe('research desk search', () => {
     expect(filterOf(url)).toBe('title_and_abstract.search:(fertilizer OR timing OR teff) AND Ethiopia')
     expect(new URL(url).searchParams.get('sort')).toBeNull()
   })
+  it('drops possessive s and keeps Ethiopia required in a broad search', () => {
+    expect(keywords("What is driving Ethiopia's growth?").terms).toBe('driving ethiopia growth')
+    expect(keywords('How serious is Ethiopia’s public debt pressure?').terms).toBe('serious ethiopia public debt pressure')
+    expect(filterOf(buildUrl('serious ethiopia public debt pressure', DEFAULT_FILTERS, 1, true))).toBe('title_and_abstract.search:(serious OR public OR debt OR pressure) AND Ethiopia')
+    expect(filterOf(buildUrl('serious ethiopia public debt', { ...DEFAULT_FILTERS, aboutEthiopia: false }, 1, true))).toBe('title_and_abstract.search:(serious OR ethiopia OR public OR debt)')
+  })
   it('citation trails go both ways', () => {
     expect(filterOf(trailUrl('W3124552193', 'citedBy'))).toBe('cites:W3124552193')
     expect(filterOf(trailUrl('W3124552193', 'refs'))).toBe('cited_by:W3124552193')

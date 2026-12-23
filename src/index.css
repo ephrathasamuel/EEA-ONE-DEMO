@@ -4847,6 +4847,8 @@ table.budget tr.total td{font-weight:700;border-bottom:0;font-size:15.5px}
 @media (max-width:760px){.paper,.libitem,.dataset,.flowsteps li,.evrow{padding:15px 16px}.desksec{margin-top:28px}}
 
 .deskcached{flex-basis:100%;padding:8px 12px;border-radius:10px;background:rgba(62,207,142,.1);border:1px solid rgba(62,207,142,.3);color:var(--text)}
+.desksaved{display:block;background:rgba(245,166,35,.12);border-color:rgba(245,166,35,.45)}
+.trail .desksaved{margin:0 0 12px}
 .limitnote{border-color:rgba(229,165,71,.45)!important;background:rgba(229,165,71,.08)!important;text-align:left;align-items:flex-start}
 .limitnote p{margin:4px 0 0}
 /* real report covers: show the whole page, never crop the title */

@@ -18,7 +18,8 @@ export type Paper = {
 export type Status = 'journal' | 'working' | 'thesis' | 'report' | 'book' | 'review' | 'unknown'
 export const STATUS_LABEL: Record<Status, string> = { journal: 'Journal article', working: 'Working paper or preprint', thesis: 'Thesis', report: 'Report', book: 'Book or chapter', review: 'Review article', unknown: 'Status unknown' }
 
-export type Page = { papers: Paper[]; total: number; url: string; at: string; cached?: boolean }
+/** savedOn: the page came from the saved copy shipped with the app (see saved-searches.json), not a live search. */
+export type Page = { papers: Paper[]; total: number; url: string; at: string; cached?: boolean; savedOn?: string }
 
 const API = 'https://api.openalex.org/works'
 const FIELDS = 'id,doi,display_name,publication_year,cited_by_count,type,primary_location,open_access,authorships,abstract_inverted_index,referenced_works_count,is_retracted,primary_topic,locations'
@@ -26,7 +27,7 @@ const STOP = new Set('a an the of and or to in on for by with is are was were be
 
 /** Turn a question (English or Amharic) into the keywords actually sent, so the user sees exactly what was searched. */
 export function keywords(q: string): { terms: string; translated: boolean } {
-  const clean = q.replace(/[?!.,;:()"“”|]/g, ' ')
+  const clean = q.replace(/['’]s\b/gi, '').replace(/[?!.,;:()"“”|]/g, ' ')
   if (isAmharicText(clean)) {
     const found = concepts(clean).map(c => c.en[0])
     const latin = clean.split(/\s+/).filter(w => /^[a-z0-9-]{3,}$/i.test(w))
@@ -40,7 +41,11 @@ export function keywords(q: string): { terms: string; translated: boolean } {
 export function buildUrl(terms: string, f: Filters, page = 1, relaxed = false): string {
   let t = terms.replace(/[,:|()"'“”]/g, ' ').replace(/\b(AND|OR|NOT)\b/g, ' ').replace(/\s+/g, ' ').trim()
   const eth = f.aboutEthiopia && !/ethiopi/i.test(t)
-  if (relaxed) t = `(${t.split(' ').join(' OR ')})${eth ? ' AND Ethiopia' : ''}`
+  if (relaxed) {
+    // Any of the words, but still about Ethiopia when asked: a country name in the question must not become optional.
+    const words = t.split(' ').filter(w => !(f.aboutEthiopia && /^ethiopi/i.test(w)))
+    t = `(${(words.length ? words : t.split(' ')).join(' OR ')})${f.aboutEthiopia ? ' AND Ethiopia' : ''}`
+  }
   else if (eth) t += ' Ethiopia'
   const filters = t ? [`title_and_abstract.search:${t}`] : []
   if (f.inst) filters.push(`institutions.id:${f.inst.id}`)
@@ -114,7 +119,24 @@ function keep(page: Page) {
 /** When the daily limit resets, if it has been reached on this device; otherwise null. */
 export function limitUntil(): Date | null { const t = Number(localStorage.getItem(LIMIT_KEY)); return t && t > Date.now() ? new Date(t) : null }
 export class LimitError extends Error { until: Date; constructor(until: Date) { super('limit'); this.until = until } }
+// Saved copies of the demo searches (Research desk examples and the Research assistant hand off), fetched once from
+// OpenAlex and shipped with the app. Used only when the live call fails or the limit is reached, and always labelled.
+type Bundle = { savedOn: string; pages: Record<string, Page>; institutions: (Facet & { works: number })[] }
+let bundle: Promise<Bundle | null> | null = null
+const loadBundle = () => bundle || (bundle = import('./saved-searches.json').then(m => (m.default || m) as unknown as Bundle).catch(() => null))
+export async function savedCopy(url: string): Promise<Page | undefined> {
+  const b = await loadBundle(); const p = b && b.pages[url]
+  return p && Array.isArray(p.papers) ? { ...p, cached: false, savedOn: b!.savedOn } : undefined
+}
+/** Live first; if that fails (offline, busy, daily limit), fall back to the saved copy when this exact search has one. */
 export async function fetchPage(url: string, signal?: AbortSignal, fresh = false): Promise<Page> {
+  try { return await livePage(url, signal, fresh) } catch (e) {
+    if (signal?.aborted || fresh) throw e
+    const copy = await savedCopy(url); if (copy && !signal?.aborted) return copy
+    throw e
+  }
+}
+async function livePage(url: string, signal?: AbortSignal, fresh = false): Promise<Page> {
   if (signal?.aborted) throw new Error('aborted')
   const hit = fresh ? undefined : cache.get(url) || saved(url); if (hit) { cache.set(url, hit); return hit }
   const until = limitUntil(); if (until) throw new LimitError(until)
@@ -138,9 +160,11 @@ export async function fetchPage(url: string, signal?: AbortSignal, fresh = false
 // Ethiopian institutions with the most indexed works (resolved live, so ids are never hard coded).
 export const INSTITUTIONS_URL = 'https://api.openalex.org/institutions?filter=country_code:et&sort=works_count:desc&per_page=25&select=id,display_name,works_count'
 export async function fetchInstitutions(): Promise<(Facet & { works: number })[]> {
-  const r = await fetch(INSTITUTIONS_URL); if (!r.ok) throw new Error('http')
-  const d = await r.json() as { results: { id: string; display_name: string; works_count: number }[] }
-  return d.results.map(x => ({ id: x.id.split('/').pop()!, name: x.display_name, works: x.works_count }))
+  try {
+    const r = await fetch(INSTITUTIONS_URL); if (!r.ok) throw new Error('http')
+    const d = await r.json() as { results: { id: string; display_name: string; works_count: number }[] }
+    return d.results.map(x => ({ id: x.id.split('/').pop()!, name: x.display_name, works: x.works_count }))
+  } catch (e) { const b = await loadBundle(); if (b && b.institutions.length) return b.institutions; throw e }
 }
 
 // ---------- other live indexes (all send CORS *; checked 22 Dec 2026) ----------
